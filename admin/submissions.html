@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submission Management - Nectar Hive Task</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <canvas id="particles" class="particle-canvas"></canvas>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <i class="fas fa-hexagon-vertical-nft"></i>
+                <span>NECTAR HIVE</span>
+            </a>
+            <span class="admin-badge"><i class="fas fa-shield-alt"></i> ADMIN</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="users.html"><i class="fas fa-users"></i> Users</a>
+            <a href="tasks.html"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="submissions.html" class="active"><i class="fas fa-file-upload"></i> Submissions</a>
+            <a href="epochs.html"><i class="fas fa-calendar-week"></i> Epoch Operations</a>
+            <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content admin-main">
+        <header class="admin-header">
+            <h1><i class="fas fa-file-upload"></i> Submission Management</h1>
+            <div class="header-stats">
+                <span class="stat-pill pending"><i class="fas fa-clock"></i> <span id="pendingCount">0</span> Pending</span>
+                <span class="stat-pill approved"><i class="fas fa-check"></i> <span id="approvedCount">0</span> Approved</span>
+                <span class="stat-pill rejected"><i class="fas fa-times"></i> <span id="rejectedCount">0</span> Rejected</span>
+            </div>
+        </header>
+
+        <div class="container-fluid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="header-search">
+                        <input type="text" id="searchSubmissions" placeholder="Search user or task..." oninput="filterSubmissions()">
+                    </div>
+                    <div class="header-filters">
+                        <select id="filterSubmissionStatus" onchange="filterSubmissions()">
+                            <option value="">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Task</th>
+                                    <th>Date</th>
+                                    <th>Proof</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissionsTableBody">
+                                <tr class="skeleton-row"><td><div class="skeleton-avatar-sm"></div></td><td><div class="skeleton-line w-60"></div></td><td><div class="skeleton-line w-40"></div></td><td><div class="skeleton-line w-20"></div></td><td><div class="skeleton-line w-30"></div></td><td><div class="skeleton-line w-50"></div></td></tr>
+                                <tr class="skeleton-row"><td><div class="skeleton-avatar-sm"></div></td><td><div class="skeleton-line w-60"></div></td><td><div class="skeleton-line w-40"></div></td><td><div class="skeleton-line w-20"></div></td><td><div class="skeleton-line w-30"></div></td><td><div class="skeleton-line w-50"></div></td></tr>
+                                <tr class="skeleton-row"><td><div class="skeleton-avatar-sm"></div></td><td><div class="skeleton-line w-60"></div></td><td><div class="skeleton-line w-40"></div></td><td><div class="skeleton-line w-20"></div></td><td><div class="skeleton-line w-30"></div></td><td><div class="skeleton-line w-50"></div></td></tr>
+                                <tr class="skeleton-row"><td><div class="skeleton-avatar-sm"></div></td><td><div class="skeleton-line w-60"></div></td><td><div class="skeleton-line w-40"></div></td><td><div class="skeleton-line w-20"></div></td><td><div class="skeleton-line w-30"></div></td><td><div class="skeleton-line w-50"></div></td></tr>
+                                <tr class="skeleton-row"><td><div class="skeleton-avatar-sm"></div></td><td><div class="skeleton-line w-60"></div></td><td><div class="skeleton-line w-40"></div></td><td><div class="skeleton-line w-20"></div></td><td><div class="skeleton-line w-30"></div></td><td><div class="skeleton-line w-50"></div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="proofModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-image"></i> Submission Details</h3>
+                <button class="modal-close" onclick="closeProofModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="proof-details" id="proofDetails"></div>
+                <div class="proof-content" id="proofContent"></div>
+            </div>
+            <div class="modal-footer" id="proofActions"></div>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/particles.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        async function initPage() {
+            UI.initParticles({ count: 15 });
+            UI.initFadeIn();
+            
+            if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+                window.location.href = 'login.html';
+                return;
+            }
+            await loadSubmissions();
+        }
+
+        let allSubmissions = [];
+        let allUsers = [];
+        let allTasks = [];
+
+        async function loadSubmissions() {
+            try {
+                const [subs, users, tasks] = await Promise.all([
+                    supabaseFetch('submissions?order=created_at.desc&select=*', { method: 'GET' }),
+                    supabaseFetch('users?select=id,username,name,email,points,total_earned&order=username.asc', { method: 'GET' }),
+                    supabaseFetch('tasks?select=id,title,points&order=title.asc', { method: 'GET' })
+                ]);
+
+                allSubmissions = subs || [];
+                allUsers = users || [];
+                allTasks = tasks || [];
+
+                allSubmissions = allSubmissions.map(s => {
+                    const user = allUsers.find(u => u.id === s.user_id);
+                    const task = allTasks.find(t => t.id === s.task_id);
+                    return {
+                        ...s,
+                        username: user?.username || user?.name || 'User',
+                        userEmail: user?.email || '',
+                        taskTitle: task?.title || 'Task',
+                        taskReward: task?.points || 0
+                    };
+                });
+
+                console.log('Submissions loaded:', allSubmissions.length);
+                updateCounts();
+                filterSubmissions();
+            } catch (e) {
+                console.error('Error loading submissions:', e);
+                document.getElementById('submissionsTableBody').innerHTML = '<tr><td colspan="6" class="text-center text-red"><i class="fas fa-exclamation-triangle"></i> Failed to load submissions</td></tr>';
+            }
+        }
+
+        function updateCounts() {
+            const pending = allSubmissions.filter(s => s.status === 'pending').length;
+            const approved = allSubmissions.filter(s => s.status === 'approved').length;
+            const rejected = allSubmissions.filter(s => s.status === 'rejected').length;
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('approvedCount').textContent = approved;
+            document.getElementById('rejectedCount').textContent = rejected;
+        }
+
+        function renderSubmissions(submissions) {
+            const tbody = document.getElementById('submissionsTableBody');
+            if (submissions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center"><i class="fas fa-inbox"></i> No submissions found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = submissions.map(s => {
+                const statusClass = s.status === 'approved' ? 'success' : s.status === 'rejected' ? 'danger' : 'warning';
+                const statusLabel = s.status === 'approved' ? 'Approved' : s.status === 'rejected' ? 'Rejected' : 'Pending';
+                const hasProof = (s.proof && s.proof.length > 0) || (s.proof_link && s.proof_link.length > 0) || (s.proof_image && s.proof_image.length > 0);
+                const proofIcon = s.proof_image ? '<i class="fas fa-camera text-purple" title="Has image"></i>' : (hasProof ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-muted"></i>');
+                const date = s.created_at ? new Date(s.created_at).toLocaleDateString('tr-TR') : '-';
+                return `
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar-sm">${(s.username || 'U').charAt(0).toUpperCase()}</div>
+                                <span>${s.username}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="task-cell">
+                                <strong>${s.taskTitle}</strong>
+                                <span class="points-badge">${s.taskReward} HP</span>
+                            </div>
+                        </td>
+                        <td>${date}</td>
+                        <td>${proofIcon}</td>
+                        <td><span class="badge badge-${statusClass}">${statusLabel}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-icon" onclick="viewProof('${s.id}')" title="View"><i class="fas fa-eye"></i></button>
+                                ${s.status === 'pending' ? `
+                                    <button class="btn-icon success" onclick="approveSubmission('${s.id}')" title="Approve"><i class="fas fa-check"></i></button>
+                                    <button class="btn-icon danger" onclick="rejectSubmission('${s.id}')" title="Reject"><i class="fas fa-times"></i></button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterSubmissions() {
+            const search = document.getElementById('searchSubmissions').value.toLowerCase();
+            const status = document.getElementById('filterSubmissionStatus').value;
+            const filtered = allSubmissions.filter(s => {
+                const matchSearch = s.username.toLowerCase().includes(search) || s.taskTitle.toLowerCase().includes(search) || (s.userEmail || '').toLowerCase().includes(search);
+                const matchStatus = !status || s.status === status;
+                return matchSearch && matchStatus;
+            });
+            renderSubmissions(filtered);
+        }
+
+        function viewProof(id) {
+            const submission = allSubmissions.find(s => s.id === id);
+            if (!submission) return;
+
+            const statusLabel = submission.status === 'approved' ? 'Approved' : submission.status === 'rejected' ? 'Rejected' : 'Pending';
+            const statusClass = submission.status === 'approved' ? 'success' : submission.status === 'rejected' ? 'danger' : 'warning';
+            const date = submission.created_at ? new Date(submission.created_at).toLocaleDateString('tr-TR') : '-';
+
+            document.getElementById('proofDetails').innerHTML = `
+                <div class="proof-info-row">
+                    <span><strong>User:</strong> ${submission.username}</span>
+                    <span><strong>Email:</strong> ${submission.userEmail || '-'}</span>
+                </div>
+                <div class="proof-info-row">
+                    <span><strong>Task:</strong> ${submission.taskTitle}</span>
+                    <span><strong>Reward:</strong> ${submission.taskReward} HP</span>
+                </div>
+                <div class="proof-info-row">
+                    <span><strong>Date:</strong> ${date}</span>
+                    <span><strong>Status:</strong> <span class="badge badge-${statusClass}">${statusLabel}</span></span>
+                </div>
+            `;
+
+            let proofHtml = '';
+            
+            // Show proof image if exists
+            if (submission.proof_image) {
+                proofHtml += `
+                    <div class="proof-image-section mb-4">
+                        <h5><i class="fas fa-image"></i> Proof Image</h5>
+                        <a href="${submission.proof_image}" target="_blank">
+                            <img src="${submission.proof_image}" alt="Proof Image" class="proof-image" style="max-width: 300px; border-radius: 8px; cursor: pointer;">
+                        </a>
+                    </div>
+                `;
+            }
+            
+            // Show proof link if exists
+            if (submission.proof_link) {
+                proofHtml += `
+                    <div class="proof-link-section mb-3">
+                        <h5><i class="fas fa-link"></i> Proof Link</h5>
+                        <a href="${submission.proof_link}" target="_blank" class="text-purple">${submission.proof_link}</a>
+                    </div>
+                `;
+            }
+            
+            // Show proof text if exists
+            if (submission.proof) {
+                proofHtml += `
+                    <div class="proof-text-section">
+                        <h5><i class="fas fa-align-left"></i> Description</h5>
+                        <div class="proof-text">${submission.proof}</div>
+                    </div>
+                `;
+            }
+            
+            if (!proofHtml) {
+                proofHtml = '<p class="text-muted"><i class="fas fa-info-circle"></i> No proof submitted</p>';
+            }
+            
+            document.getElementById('proofContent').innerHTML = proofHtml;
+ 
+            let actions = '';
+            if (submission.status === 'pending') {
+                actions = `
+                    <button class="btn btn-success" onclick="approveSubmission('${id}'); closeProofModal();"><i class="fas fa-check"></i> Approve</button>
+                    <button class="btn btn-danger" onclick="rejectSubmission('${id}'); closeProofModal();"><i class="fas fa-times"></i> Reject</button>
+                `;
+            }
+            actions += '<button class="btn btn-secondary" onclick="closeProofModal()">Close</button>';
+            document.getElementById('proofActions').innerHTML = actions;
+
+            document.getElementById('proofModal').classList.add('active');
+        }
+
+        function closeProofModal() {
+            document.getElementById('proofModal').classList.remove('active');
+        }
+
+        async function approveSubmission(id) {
+            await processSubmission(id, 'approved');
+        }
+
+        async function rejectSubmission(id) {
+            const reason = prompt('Rejection reason (optional):');
+            await processSubmission(id, 'rejected', reason);
+        }
+
+        async function processSubmission(id, status, reason) {
+            try {
+                const submission = allSubmissions.find(s => s.id === id);
+                if (!submission) return;
+
+                await supabaseFetch('submissions?id=eq.' + id, {
+                    method: 'PATCH',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify({
+                        status: status
+                    })
+                });
+
+                if (status === 'approved') {
+                    const user = allUsers.find(u => u.id === submission.user_id);
+                    if (user) {
+                        const newPoints = (user.points || 0) + submission.taskReward;
+                        const newTotal = (user.total_earned || 0) + submission.taskReward;
+
+                        await supabaseFetch('users?id=eq.' + submission.user_id, {
+                            method: 'PATCH',
+                            body: JSON.stringify({
+                                points: newPoints,
+                                total_earned: newTotal
+                            })
+                        });
+
+                        await supabaseFetch('tasks?id=eq.' + submission.task_id, {
+                            method: 'PATCH',
+                            body: JSON.stringify({
+                                completions: (submission.taskReward > 0 ? 1 : 0)
+                            })
+                        });
+
+                        if (typeof showConfetti === 'function') {
+                            showConfetti(window.innerWidth / 2, window.innerHeight / 3);
+                        }
+                    }
+                }
+
+                await supabaseFetch('notifications', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify({
+                        user_id: submission.user_id,
+                        title: status === 'approved' ? 'Submission Approved!' : 'Submission Rejected',
+                        message: status === 'approved' 
+                            ? `Your submission for "${submission.taskTitle}" has been approved! +${submission.taskReward} HP`
+                            : `Your submission for "${submission.taskTitle}" has been rejected.${reason ? ' Reason: ' + reason : ''}`,
+                        type: status === 'approved' ? 'success' : 'error'
+                    })
+                });
+
+                showToast(`Submission ${status === 'approved' ? 'approved' : 'rejected'}!`, status === 'approved' ? 'success' : 'info');
+                await loadSubmissions();
+            } catch (e) {
+                console.error('Error processing submission:', e);
+                alert('Operation failed: ' + e.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

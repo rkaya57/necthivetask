@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lock Center - Nectar Hive</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <style>
+        .lock-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 22px;
+        }
+
+        .staking-hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .staking-hero-card,
+        .staking-side-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 26px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background:
+                radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 38%),
+                radial-gradient(circle at bottom left, rgba(6, 182, 212, 0.12), transparent 40%),
+                rgba(10, 12, 25, 0.78);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
+        }
+
+        .staking-hero-card {
+            padding: 34px;
+        }
+
+        .staking-side-card {
+            padding: 28px;
+            min-height: 100%;
+        }
+
+        .staking-hero-card::after,
+        .staking-side-card::after {
+            content: '';
+            position: absolute;
+            inset: 1px;
+            border-radius: inherit;
+            background: linear-gradient(180deg, rgba(255,255,255,0.06), transparent 24%);
+            pointer-events: none;
+        }
+
+        .locking-radar {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .radar-tile {
+            position: relative;
+            z-index: 1;
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.035);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .radar-tile strong {
+            display: block;
+            font-size: 18px;
+            margin-top: 8px;
+        }
+
+        .lock-option-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .lock-card {
+            padding: 22px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+        }
+
+        .lock-card-value {
+            font-size: 30px;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+
+        .lock-card:hover,
+        .position-card:hover,
+        .reference-row:hover {
+            border-color: rgba(255, 214, 139, 0.18);
+            transform: translateY(-2px);
+        }
+
+        .lock-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .position-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .position-card {
+            padding: 22px;
+            border-radius: 22px;
+            background:
+                radial-gradient(circle at top right, rgba(245, 158, 11, 0.08), transparent 26%),
+                rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .position-meta {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .position-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .inline-form-row {
+            display: grid;
+            grid-template-columns: 1fr 220px auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .reference-row {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 14px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .reference-row code {
+            word-break: break-all;
+        }
+
+        .contract-card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .contract-card {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .contract-card code {
+            display: block;
+            margin-top: 10px;
+            word-break: break-all;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .sim-command-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sim-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.04);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1100px) {
+            .staking-hero-grid,
+            .lock-grid,
+            .contract-card-grid,
+            .lock-summary-grid,
+            .position-meta,
+            .lock-option-grid,
+            .inline-form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .locking-radar {
+                grid-template-columns: 1fr;
+            }
+
+            .reference-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles" class="particle-canvas"></canvas>
+    <div class="page-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-menu">
+                <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="tasks.html" class="sidebar-link"><i class="fas fa-tasks"></i> Tasks</a>
+                <a href="completed.html" class="sidebar-link"><i class="fas fa-check-circle"></i> Completed</a>
+                <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+                <a href="deposit.html" class="sidebar-link"><i class="fas fa-wallet"></i> Wallet Setup</a>
+                <a href="staking.html" class="sidebar-link active"><i class="fas fa-lock"></i> Lock Center</a>
+                <a href="burn.html" class="sidebar-link"><i class="fas fa-gem"></i> Token Utility</a>
+                <a href="referral.html" class="sidebar-link"><i class="fas fa-users"></i> Referrals</a>
+                <a href="leaderboard.html" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+                <a href="profile.html" class="sidebar-link"><i class="fas fa-user"></i> Profile</a>
+                <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+                <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+                <div class="sidebar-divider"></div>
+                <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <section class="panel-hero mb-6">
+                <div class="panel-label"><i class="fas fa-lock"></i> NECT Locking & Staker Rewards</div>
+                <div class="staking-hero-grid" style="margin-top: 22px;">
+                    <div class="staking-hero-card">
+                        <h1 class="page-title" style="margin-bottom: 10px;">Lock NECT directly from this page and earn a balanced share of each weekly epoch.</h1>
+                        <p class="page-subtitle" style="max-width: 62ch;">Manual NECT locks now work here. Active lockers receive a dedicated share of each epoch budget, while lock duration still increases your multiplier and long-term alignment.</p>
+                        <div class="pill-row" style="margin-top: 20px;">
+                            <span class="status-pill"><i class="fas fa-gift"></i> <span id="stakingSharePill">20%</span> epoch budget for lockers</span>
+                            <span class="status-pill"><i class="fas fa-layer-group"></i> manual and claim-routed locks</span>
+                            <span class="status-pill"><i class="fas fa-shield-heart"></i> wallet-signed only</span>
+                        </div>
+                        <div class="locking-radar">
+                            <div class="radar-tile">
+                                <div class="metric-kicker">Locker Contract</div>
+                                <strong>Live on Mainnet</strong>
+                                <p class="text-secondary mb-0" style="margin-top: 8px;">All manual locks and claim-routed locks now flow through the same corrected locker contract.</p>
+                            </div>
+                            <div class="radar-tile">
+                                <div class="metric-kicker">Reward Logic</div>
+                                <strong>Balanced by design</strong>
+                                <p class="text-secondary mb-0" style="margin-top: 8px;">The staker pool is a fixed share of weekly epochs, so users gain upside without runaway inflation.</p>
+                            </div>
+                            <div class="radar-tile">
+                                <div class="metric-kicker">Unlock Profile</div>
+                                <strong>3 / 6 / 12 months</strong>
+                                <p class="text-secondary mb-0" style="margin-top: 8px;">Longer durations raise lock power and improve the chance of stronger weekly staker rewards.</p>
+                            </div>
+                            <div class="radar-tile">
+                                <div class="metric-kicker">Wallet Path</div>
+                                <strong>Self-custodied only</strong>
+                                <p class="text-secondary mb-0" style="margin-top: 8px;">No server-side signing. Every lock, extend, and unlock action stays under your own wallet approval.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="staking-side-card">
+                        <div class="hero-logo-frame">
+                            <img src="../assets/logo.png" alt="NECT Logo">
+                        </div>
+                        <div style="margin-top: 18px;">
+                            <div class="metric-kicker">Reward Model</div>
+                            <h3 style="margin-top: 10px;">Quest rewards and staker rewards now move in the same lane.</h3>
+                            <p class="text-secondary" style="margin-top: 10px;">Quest activity still matters, but lockers also receive a dedicated share of epoch emissions based on lock power, not on a runaway inflation model.</p>
+                        </div>
+                        <div class="sim-command-bar">
+                            <span class="sim-badge"><i class="fas fa-circle-check text-cyan"></i> live wallet actions</span>
+                            <span class="sim-badge"><i class="fas fa-wave-square text-gold"></i> weekly epoch cadence</span>
+                            <span class="sim-badge"><i class="fas fa-chart-network text-purple"></i> lock power weighted</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lock-summary-grid mb-6">
+                <div class="dashboard-highlight">
+                    <div class="label">Wallet NECT</div>
+                    <div class="value text-cyan" id="walletNectBalance">0</div>
+                    <div class="metric-hint">Free balance available to lock</div>
+                </div>
+                <div class="dashboard-highlight">
+                    <div class="label">Locked NECT</div>
+                    <div class="value text-gold" id="lockedNectBalance">0</div>
+                    <div class="metric-hint">Active amount in the locker</div>
+                </div>
+                <div class="dashboard-highlight">
+                    <div class="label">Lock Power</div>
+                    <div class="value" id="lockPowerValue">0</div>
+                    <div class="metric-hint">Weighted amount used for staker reward share</div>
+                </div>
+                <div class="dashboard-highlight">
+                    <div class="label">Active Positions</div>
+                    <div class="value" id="activeLockPositions">0</div>
+                    <div class="metric-hint">Current live positions on-chain</div>
+                </div>
+            </section>
+
+            <div class="lock-grid mb-6">
+                <section class="card">
+                    <div class="flex justify-between items-center mb-4" style="gap: 16px; flex-wrap: wrap;">
+                        <div>
+                            <h3><i class="fas fa-wallet text-gold mr-2"></i> Create Manual Lock</h3>
+                            <p class="text-muted text-sm">Use your connected Terra Classic wallet to send NECT directly into the locker contract.</p>
+                        </div>
+                        <div class="action-row">
+                            <button class="btn btn-outline" id="connectWalletBtn"><i class="fas fa-plug"></i> Connect Wallet</button>
+                            <button class="btn btn-outline" id="refreshLocksBtn"><i class="fas fa-rotate-right"></i> Refresh</button>
+                        </div>
+                    </div>
+
+                    <div class="inline-form-row mb-4">
+                        <div class="form-group mb-0">
+                            <label class="form-label">Amount to Lock</label>
+                            <input type="number" class="form-input" id="lockAmountInput" min="0" step="0.01" placeholder="100.00">
+                        </div>
+                        <div class="form-group mb-0">
+                            <label class="form-label">Lock Window</label>
+                            <select class="form-input" id="lockDurationSelect"></select>
+                        </div>
+                        <button class="btn btn-primary btn-lg" id="createLockBtn"><i class="fas fa-lock"></i> Lock NECT</button>
+                    </div>
+
+                    <div class="surface-card mb-4">
+                        <div class="metric-kicker">Connected Wallet</div>
+                        <strong id="currentWalletAddress">No wallet connected</strong>
+                        <p class="text-secondary mb-0" style="margin-top: 8px;">The connected wallet must match the wallet saved on your profile.</p>
+                    </div>
+
+                    <div class="lock-option-grid" id="lockCards"></div>
+                </section>
+
+                <section class="card">
+                    <h3 class="mb-4"><i class="fas fa-chart-pie text-purple mr-2"></i> Balanced Staker Reward Logic</h3>
+                    <div class="stack-list">
+                        <div class="info-strip"><span>Quest Reward Share</span><strong id="questRewardShareText">80%</strong></div>
+                        <div class="info-strip"><span>Staker Reward Share</span><strong id="stakerRewardShareText">20%</strong></div>
+                        <div class="info-strip"><span>Distribution Basis</span><strong>Lock Power</strong></div>
+                        <div class="info-strip"><span>Lock Power Formula</span><strong>Amount x Multiplier</strong></div>
+                    </div>
+                    <p class="text-muted text-sm mt-4">This keeps staker incentives meaningful without turning NECT into a pure inflation machine. Users still benefit more when they contribute and stay aligned.</p>
+                    <div class="surface-card mt-4">
+                        <div class="metric-kicker">How it works</div>
+                        <ul class="feature-list compact-list" style="margin-top: 12px;">
+                            <li><i class="fas fa-check"></i><span>A fixed share of each epoch budget is reserved for active lockers.</span></li>
+                            <li><i class="fas fa-check"></i><span>Your share depends on lock power, not just raw token amount.</span></li>
+                            <li><i class="fas fa-check"></i><span>Longer lock periods keep stronger multipliers and help future quest weighting too.</span></li>
+                        </ul>
+                    </div>
+                    <div class="sim-command-bar">
+                        <span class="sim-badge"><i class="fas fa-shield-heart"></i> low-emission aligned</span>
+                        <span class="sim-badge"><i class="fas fa-clock"></i> weekly allocation model</span>
+                    </div>
+                    <div class="action-row mt-4">
+                        <a href="../STAKING-REWARD-POLICY.md" class="btn btn-outline"><i class="fas fa-file-lines"></i> View Reward Policy</a>
+                    </div>
+                </section>
+            </div>
+
+            <section class="card mb-6">
+                <div class="flex justify-between items-center mb-4" style="gap: 16px; flex-wrap: wrap;">
+                    <div>
+                        <h3><i class="fas fa-layer-group text-cyan mr-2"></i> Your Active Lock Positions</h3>
+                        <p class="text-muted text-sm">Manual locks and claim-routed locks appear together here.</p>
+                    </div>
+                </div>
+                <div id="lockPositionsList" class="position-list"></div>
+            </section>
+
+            <section class="card mb-6">
+                <div class="panel-label"><i class="fas fa-calculator"></i> Staker Reward Simulator</div>
+                <div class="simulator-grid" style="margin-top: 18px;">
+                    <div class="sim-input-card">
+                        <div class="range-group">
+                            <div class="range-label"><span>NECT to Lock</span><strong id="simLockAmountValue">1,000 NECT</strong></div>
+                            <input type="range" id="simLockAmount" min="100" max="20000" step="100" value="1000">
+                        </div>
+                        <div class="range-group" style="margin-top: 18px;">
+                            <div class="range-label"><span>Weekly Epoch Budget</span><strong id="simEpochBudgetValue">5,000 NECT</strong></div>
+                            <input type="range" id="simEpochBudget" min="1000" max="25000" step="500" value="5000">
+                        </div>
+                        <div class="range-group" style="margin-top: 18px;">
+                            <div class="range-label"><span>Total Active Lock Power</span><strong id="simTotalPowerValue">100,000</strong></div>
+                            <input type="range" id="simTotalPower" min="10000" max="500000" step="5000" value="100000">
+                        </div>
+                        <div class="form-group mb-0" style="margin-top: 18px;">
+                            <label class="form-label">Lock Duration for Simulation</label>
+                            <select class="form-input" id="simDurationSelect"></select>
+                        </div>
+                    </div>
+                    <div class="sim-output-stack">
+                        <div class="sim-output-card">
+                            <div class="metric-kicker">Estimated Lock Power</div>
+                            <strong id="simUserPower">1,500</strong>
+                            <p class="text-secondary mb-0" style="margin-top: 10px;">The amount of weight your lock adds to the active staker set.</p>
+                        </div>
+                        <div class="sim-output-card">
+                            <div class="metric-kicker">Staker Pool This Epoch</div>
+                            <strong id="simStakerPool">1,000 NECT</strong>
+                            <p class="text-secondary mb-0" style="margin-top: 10px;">Based on the current default staker share for each epoch budget.</p>
+                        </div>
+                        <div class="sim-output-card">
+                            <div class="metric-kicker">Estimated Weekly Staker Reward</div>
+                            <strong id="simUserReward">15 NECT</strong>
+                            <p class="text-secondary mb-0" style="margin-top: 10px;">This is only a model, but it gives users a realistic view before they lock.</p>
+                        </div>
+                        <div class="sim-output-card">
+                            <div class="metric-kicker">Share of Active Power</div>
+                            <strong id="simSharePercent">1.5%</strong>
+                            <p class="text-secondary mb-0" style="margin-top: 10px;">Larger global lock power means more competition for the same staker pool.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h3 class="mb-4"><i class="fas fa-link text-cyan mr-2"></i> Live Contract References</h3>
+                <div class="contract-card-grid mb-4">
+                    <div class="contract-card">
+                        <div class="metric-kicker">Locker Contract</div>
+                        <strong>Mainnet Locker</strong>
+                        <code id="lockerAddress"></code>
+                    </div>
+                    <div class="contract-card">
+                        <div class="metric-kicker">Rewards Escrow</div>
+                        <strong>Claim Routing</strong>
+                        <code id="escrowAddress"></code>
+                    </div>
+                    <div class="contract-card">
+                        <div class="metric-kicker">Token Contract</div>
+                        <strong>NECT CW20</strong>
+                        <code id="tokenAddress"></code>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-3">
+                    <div class="reference-row"><span>Locker Contract</span><code id="lockerAddressMirror"></code></div>
+                    <div class="reference-row"><span>Rewards Escrow</span><code id="escrowAddressMirror"></code></div>
+                    <div class="reference-row"><span>Token Contract</span><code id="tokenAddressMirror"></code></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item active"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/particles.js"></script>
+    <script src="../js/terra-wallet-bridge.bundle.js"></script>
+    <script src="../js/wallet-connector.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/features.js"></script>
+    <script>
+        function formatNect(value) {
+            const number = Number(value || 0);
+            if (!Number.isFinite(number)) return '0';
+            return number.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function formatMicroNect(rawValue) {
+            return formatNect(Number(rawValue || 0) / 1000000);
+        }
+
+        function durationLabel(seconds) {
+            const option = (window.APP_CONFIG.lockOptions || []).find(item => Number(item.seconds) === Number(seconds));
+            return option ? option.label : `${Math.round(Number(seconds) / 86400)} Days`;
+        }
+
+        function getMultiplierLabel(seconds) {
+            const option = (window.APP_CONFIG.lockOptions || []).find(item => Number(item.seconds) === Number(seconds));
+            return option ? option.multiplierLabel : '1.0x';
+        }
+
+        function nextDurationOptions(currentSeconds) {
+            return (window.APP_CONFIG.lockOptions || []).filter(item => Number(item.seconds) > Number(currentSeconds));
+        }
+
+        function isMatured(position) {
+            return Number(position.end_time || 0) * 1000 <= Date.now();
+        }
+
+        function renderLockCards() {
+            const options = (window.APP_CONFIG && window.APP_CONFIG.lockOptions) || [];
+            document.getElementById('lockCards').innerHTML = options.map((option) => `
+                <div class="lock-card">
+                    <div class="text-sm text-muted mb-2">Lock Window</div>
+                    <div class="lock-card-value">${option.label}</div>
+                    <div class="badge badge-gold mt-3">${option.multiplierLabel} multiplier</div>
+                    <p class="text-muted text-sm mt-3">Longer lock windows receive stronger lock power and a larger share of the staker reward pool.</p>
+                </div>
+            `).join('');
+
+            document.getElementById('lockDurationSelect').innerHTML = options.map((option) => `
+                <option value="${option.seconds}">${option.label} (${option.multiplierLabel})</option>
+            `).join('');
+
+            document.getElementById('simDurationSelect').innerHTML = options.map((option) => `
+                <option value="${option.seconds}">${option.label} (${option.multiplierLabel})</option>
+            `).join('');
+        }
+
+        function estimateMultiplier(seconds) {
+            const option = (window.APP_CONFIG.lockOptions || []).find(item => Number(item.seconds) === Number(seconds));
+            if (!option) return 1;
+            return Number(String(option.multiplierLabel || '1').replace('x', '')) || 1;
+        }
+
+        function renderSimulator() {
+            const lockAmount = Number(document.getElementById('simLockAmount').value);
+            const epochBudget = Number(document.getElementById('simEpochBudget').value);
+            const totalPower = Number(document.getElementById('simTotalPower').value);
+            const durationSeconds = Number(document.getElementById('simDurationSelect').value);
+            const multiplier = estimateMultiplier(durationSeconds);
+            const userPower = lockAmount * multiplier;
+            const stakerPool = epochBudget * (Number(window.APP_CONFIG.stakingRewardShareBps || 0) / 10000);
+            const share = totalPower > 0 ? userPower / totalPower : 0;
+            const reward = stakerPool * share;
+
+            document.getElementById('simLockAmountValue').textContent = `${formatNect(lockAmount)} NECT`;
+            document.getElementById('simEpochBudgetValue').textContent = `${formatNect(epochBudget)} NECT`;
+            document.getElementById('simTotalPowerValue').textContent = formatNect(totalPower);
+            document.getElementById('simUserPower').textContent = formatNect(userPower);
+            document.getElementById('simStakerPool').textContent = `${formatNect(stakerPool)} NECT`;
+            document.getElementById('simUserReward').textContent = `${formatNect(reward)} NECT`;
+            document.getElementById('simSharePercent').textContent = `${(share * 100).toFixed(2)}%`;
+        }
+
+        function renderPositions(positions) {
+            const list = document.getElementById('lockPositionsList');
+            if (!positions || !positions.length) {
+                list.innerHTML = '<div class="empty-state" style="padding: 28px 20px;"><div class="empty-state-title">No active lock positions yet</div><p class="empty-state-description">Create your first manual lock above or claim NECT from the rewards page to let the locked portion flow into the locker automatically.</p></div>';
+                return;
+            }
+
+            list.innerHTML = positions.map((position) => {
+                const matured = isMatured(position);
+                const nextOptions = nextDurationOptions(position.lock_period_seconds || 0);
+                const extendSelect = nextOptions.length
+                    ? `
+                        <select class="form-input position-extend-select" data-position-id="${position.id}" style="min-width: 180px;">
+                            ${nextOptions.map((option) => `<option value="${option.seconds}">${option.label} (${option.multiplierLabel})</option>`).join('')}
+                        </select>
+                        <button class="btn btn-outline extend-lock-btn" data-position-id="${position.id}"><i class="fas fa-up-right-and-down-left-from-center"></i> Extend</button>
+                    `
+                    : '<span class="badge badge-purple">Max duration selected</span>';
+
+                return `
+                    <div class="position-card">
+                        <div class="flex justify-between items-center" style="gap: 16px; flex-wrap: wrap;">
+                            <div>
+                                <div class="metric-kicker">Position #${position.id}</div>
+                                <strong>${formatMicroNect(position.amount)} NECT</strong>
+                                <p class="text-secondary mb-0" style="margin-top: 8px;">Source: ${position.source || 'manual'} • Multiplier: ${(Number(position.multiplier_bps || 10000) / 10000).toFixed(1)}x</p>
+                            </div>
+                            <span class="badge ${matured ? 'badge-gold' : 'badge-purple'}">${matured ? 'Ready to unlock' : 'Active lock'}</span>
+                        </div>
+                        <div class="position-meta">
+                            <div class="surface-card"><div class="metric-kicker">Window</div><strong>${durationLabel(position.lock_period_seconds)}</strong></div>
+                            <div class="surface-card"><div class="metric-kicker">Start</div><strong>${new Date(Number(position.start_time || 0) * 1000).toLocaleDateString()}</strong></div>
+                            <div class="surface-card"><div class="metric-kicker">Unlock</div><strong>${new Date(Number(position.end_time || 0) * 1000).toLocaleDateString()}</strong></div>
+                            <div class="surface-card"><div class="metric-kicker">Status</div><strong>${matured ? 'Matured' : 'Locked'}</strong></div>
+                        </div>
+                        <div class="position-actions">
+                            ${extendSelect}
+                            <button class="btn ${matured ? 'btn-primary' : 'btn-outline'} unlock-lock-btn" data-position-id="${position.id}" ${matured ? '' : 'disabled'}><i class="fas fa-lock-open"></i> Unlock</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.extend-lock-btn').forEach((button) => {
+                button.addEventListener('click', async () => {
+                    const positionId = button.dataset.positionId;
+                    const select = document.querySelector(`.position-extend-select[data-position-id="${positionId}"]`);
+                    if (!select) return;
+
+                    button.disabled = true;
+                    try {
+                        await HiveTask.extendNectLock(positionId, select.value);
+                        HiveTask.showToast('success', 'Lock Extended', 'Your lock duration was updated on-chain.');
+                        await refreshLockState();
+                    } catch (error) {
+                        HiveTask.showToast('error', 'Extension Failed', error.message || 'Could not extend this position.');
+                    }
+                    button.disabled = false;
+                });
+            });
+
+            document.querySelectorAll('.unlock-lock-btn').forEach((button) => {
+                button.addEventListener('click', async () => {
+                    const positionId = button.dataset.positionId;
+                    button.disabled = true;
+                    try {
+                        await HiveTask.unlockNectLock(positionId);
+                        HiveTask.showToast('success', 'Unlocked', 'Your locked NECT has been released back to your wallet.');
+                        await refreshLockState();
+                    } catch (error) {
+                        HiveTask.showToast('error', 'Unlock Failed', error.message || 'Could not unlock this position yet.');
+                    }
+                    button.disabled = false;
+                });
+            });
+        }
+
+        async function refreshLockState() {
+            const walletAddress = HiveTask.getCurrentWalletAddress();
+            document.getElementById('currentWalletAddress').textContent = walletAddress || 'No profile wallet saved';
+
+            const [walletBalance, lockPower, positions] = await Promise.all([
+                HiveTask.fetchWalletNectBalance(walletAddress),
+                HiveTask.fetchLockPower(walletAddress),
+                HiveTask.fetchLockerPositions(walletAddress)
+            ]);
+
+            const activePositions = (positions || []).filter((position) => String(position.status || '').toLowerCase() === 'locked');
+            document.getElementById('walletNectBalance').textContent = formatNect(walletBalance);
+            document.getElementById('lockedNectBalance').textContent = formatNect(lockPower.totalLockedAmount);
+            document.getElementById('lockPowerValue').textContent = formatNect(lockPower.totalLockPower);
+            document.getElementById('activeLockPositions').textContent = String(lockPower.activePositions || activePositions.length || 0);
+            renderPositions(activePositions);
+        }
+
+        async function handleCreateLock() {
+            const amount = Number(document.getElementById('lockAmountInput').value);
+            const durationSeconds = Number(document.getElementById('lockDurationSelect').value);
+            const button = document.getElementById('createLockBtn');
+
+            if (!amount || amount <= 0) {
+                HiveTask.showToast('error', 'Invalid Amount', 'Enter a valid NECT amount to lock.');
+                return;
+            }
+
+            button.disabled = true;
+            try {
+                await HiveTask.createNectLock({ amountNect: amount, durationSeconds });
+                HiveTask.showToast('success', 'Lock Created', 'Your NECT was sent to the locker contract.');
+                document.getElementById('lockAmountInput').value = '';
+                await refreshLockState();
+            } catch (error) {
+                HiveTask.showToast('error', 'Lock Failed', error.message || 'Could not create the lock.');
+            }
+            button.disabled = false;
+        }
+
+        async function connectWallet() {
+            try {
+                const address = await HiveTask.ensureWalletConnected(HiveTask.getCurrentWalletAddress());
+                document.getElementById('currentWalletAddress').textContent = address;
+                HiveTask.showToast('success', 'Wallet Connected', 'Your Terra Classic wallet is ready for lock actions.');
+            } catch (error) {
+                HiveTask.showToast('error', 'Wallet Error', error.message || 'Could not connect the wallet.');
+            }
+        }
+
+        async function initPage() {
+            await HiveTask.init();
+            if (!HiveTask.currentUser) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            renderLockCards();
+            document.getElementById('stakingSharePill').textContent = `${(window.APP_CONFIG.stakingRewardShareBps / 100).toFixed(0)}%`;
+            document.getElementById('stakerRewardShareText').textContent = `${(window.APP_CONFIG.stakingRewardShareBps / 100).toFixed(0)}%`;
+            document.getElementById('questRewardShareText').textContent = `${((10000 - window.APP_CONFIG.stakingRewardShareBps) / 100).toFixed(0)}%`;
+            document.getElementById('lockerAddress').textContent = window.NECT_LOCKER_ADDRESS;
+            document.getElementById('escrowAddress').textContent = window.NECT_REWARDS_ESCROW_ADDRESS;
+            document.getElementById('tokenAddress').textContent = window.NECT_TOKEN_ADDRESS;
+            document.getElementById('lockerAddressMirror').textContent = window.NECT_LOCKER_ADDRESS;
+            document.getElementById('escrowAddressMirror').textContent = window.NECT_REWARDS_ESCROW_ADDRESS;
+            document.getElementById('tokenAddressMirror').textContent = window.NECT_TOKEN_ADDRESS;
+
+            document.getElementById('connectWalletBtn').addEventListener('click', connectWallet);
+            document.getElementById('refreshLocksBtn').addEventListener('click', refreshLockState);
+            document.getElementById('createLockBtn').addEventListener('click', handleCreateLock);
+            ['simLockAmount', 'simEpochBudget', 'simTotalPower', 'simDurationSelect'].forEach((id) => {
+                document.getElementById(id).addEventListener('input', renderSimulator);
+                document.getElementById(id).addEventListener('change', renderSimulator);
+            });
+
+            renderSimulator();
+            await refreshLockState();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            UI.initParticles({ count: 16 });
+            UI.initFadeIn();
+            initPage();
+        });
+    </script>
+</body>
+</html>

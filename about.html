@@ -1,0 +1,119 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Nectar Hive Task</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <style>
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 980px) {
+            .about-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo"><img src="assets/logo.png" alt="Nectar Hive" class="logo-img"><span>Nectar <span class="text-gradient">Hive</span></span></a>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="about.html" class="nav-link active">About</a>
+                <a href="mission.html" class="nav-link">Vision</a>
+                <a href="nect.html" class="nav-link">NECT</a>
+                <a href="how-to-earn.html" class="nav-link">How It Works</a>
+                <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+                <a href="faq.html" class="nav-link">FAQ</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+            </nav>
+            <div class="header-actions">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Register</a>
+                <button class="mobile-menu-btn"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero" style="min-height: 58vh; padding: 124px 0 68px;">
+        <div class="container">
+            <div class="brand-surface">
+                <div class="panel-label"><i class="fas fa-circle-info"></i> Platform Overview</div>
+                <div class="about-grid" style="margin-top: 24px; align-items: center;">
+                    <div>
+                        <h1 class="hero-title">A Terra Classic growth engine built around <span>HP</span>, <span>epochs</span>, and <span>NECT</span>.</h1>
+                        <p class="hero-description" style="max-width: 60ch;">Nectar Hive Task is a quest platform for community actions, partner campaigns, and weekly NECT claims. Instead of instant token payouts, the platform scores approved work, finalizes weekly epochs, and opens a cleaner claim route for contributors.</p>
+                    </div>
+                    <div class="stack-list">
+                        <div class="info-strip"><span class="metric-kicker">Reward Engine</span><strong>HP first, token second</strong><span class="text-secondary">Approved work is reviewed before it becomes a live NECT allocation.</span></div>
+                        <div class="info-strip"><span class="metric-kicker">Claim Logic</span><strong>30% liquid / 70% locked</strong><span class="text-secondary">The claim split is designed to reduce instant sell pressure.</span></div>
+                        <div class="info-strip"><span class="metric-kicker">Launch State</span><strong>Soft launch ready</strong><span class="text-secondary">Mainnet contracts, claim flow, and dashboard wiring are already in place.</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+        <div class="container surface-grid-2">
+            <div class="card">
+                <h2 class="section-title text-left mb-4">What changed from the old model</h2>
+                <p class="text-secondary mb-3">The product no longer uses a direct stablecoin payout structure. All reward messaging, dashboard flows, and admin operations now revolve around weekly NECT claim allocations.</p>
+                <p class="text-secondary mb-3">Users complete tasks, build HP, and wait for epoch finalization. After allocations are published, they claim a liquid portion and a locked portion through Terra wallet actions.</p>
+                <p class="text-secondary">This makes the reward system easier to operate, more aligned with contributor behavior, and more useful for long-term ecosystem growth.</p>
+            </div>
+            <div class="card">
+                <h2 class="section-title text-left mb-4">Where the platform helps</h2>
+                <div class="stack-list">
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-users"></i></div><div><strong>Community growth tasks</strong><p class="text-secondary mb-0">Terra Classic projects can route campaign actions into one repeatable quest flow.</p></div></div>
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-bullhorn"></i></div><div><strong>Sponsored campaigns</strong><p class="text-secondary mb-0">Projects can pay for attention, participation, and cleaner contributor reporting.</p></div></div>
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-wallet"></i></div><div><strong>Wallet-linked claims</strong><p class="text-secondary mb-0">Contributors keep custody and sign NECT claims from their own wallet.</p></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background: var(--bg-secondary);">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">The live flow</h2>
+                <p class="section-subtitle">Every major page now follows one consistent product language and claim structure.</p>
+            </div>
+            <div class="surface-grid-3">
+                <div class="card text-center">
+                    <div class="stat-icon purple mx-auto mb-4"><i class="fas fa-user-plus"></i></div>
+                    <h3>Create a profile</h3>
+                    <p class="text-secondary">Users register, save a Terra wallet, and prepare the account for claim execution.</p>
+                </div>
+                <div class="card text-center">
+                    <div class="stat-icon cyan mx-auto mb-4"><i class="fas fa-list-check"></i></div>
+                    <h3>Finish approved quests</h3>
+                    <p class="text-secondary">Each approved submission adds HP and contributes to the weekly epoch score.</p>
+                </div>
+                <div class="card text-center">
+                    <div class="stat-icon gold mx-auto mb-4"><i class="fas fa-gift"></i></div>
+                    <h3>Claim NECT</h3>
+                    <p class="text-secondary">The rewards center prepares the live claim payload and the connected wallet executes it on Terra Classic.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/config.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/features.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            UI.initParticles({ count: 14 });
+            UI.initFadeIn();
+        });
+    </script>
+</body>
+</html>

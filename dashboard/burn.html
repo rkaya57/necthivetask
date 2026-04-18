@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Token Utility - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="tasks.html" class="sidebar-link"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="completed.html" class="sidebar-link"><i class="fas fa-check-circle"></i> Completed</a>
+            <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+            <a href="deposit.html" class="sidebar-link"><i class="fas fa-wallet"></i> Wallet Setup</a>
+            <a href="staking.html" class="sidebar-link"><i class="fas fa-lock"></i> Lock Center</a>
+            <a href="burn.html" class="sidebar-link active"><i class="fas fa-gem"></i> Token Utility</a>
+            <a href="referral.html" class="sidebar-link"><i class="fas fa-users"></i> Referrals</a>
+            <a href="leaderboard.html" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+            <a href="profile.html" class="sidebar-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+            <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <div class="sidebar-divider"></div>
+            <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header flex justify-between items-center">
+            <div>
+                <h1 class="page-title"><i class="fas fa-gem text-gold mr-2"></i> Token Utility</h1>
+                <p class="page-subtitle">NECT is a platform utility token, not an instant-dump reward token.</p>
+            </div>
+            <a href="../nect.html" class="btn btn-primary"><i class="fas fa-external-link-alt"></i> Token Page</a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-6 mb-6">
+            <div class="card utility-card">
+                <div class="utility-icon"><i class="fas fa-gift"></i></div>
+                <h3>Epoch Claims</h3>
+                <p>HP is scored in weekly epochs and turned into NECT claim allocations.</p>
+            </div>
+            <div class="card utility-card">
+                <div class="utility-icon"><i class="fas fa-lock"></i></div>
+                <h3>Lock Alignment</h3>
+                <p>Locked NECT keeps contributors aligned while reducing instant sell pressure.</p>
+            </div>
+            <div class="card utility-card">
+                <div class="utility-icon"><i class="fas fa-bullhorn"></i></div>
+                <h3>Campaign Access</h3>
+                <p>Premium quests, sponsor campaigns, and governance layers can build on NECT over time.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 mb-6">
+            <div class="card">
+                <h3 class="mb-4"><i class="fas fa-recycle text-cyan mr-2"></i> Value Capture Loop</h3>
+                <div class="loop-item"><strong>Users</strong><span>complete tasks and build HP scores.</span></div>
+                <div class="loop-item"><strong>Epochs</strong><span>turn approved work into claim allocations.</span></div>
+                <div class="loop-item"><strong>Claims</strong><span>split rewards into liquid and locked NECT.</span></div>
+                <div class="loop-item"><strong>Platform Utility</strong><span>creates demand through access, boosts, and sponsorship.</span></div>
+            </div>
+            <div class="card">
+                <h3 class="mb-4"><i class="fas fa-landmark text-purple mr-2"></i> Treasury Direction</h3>
+                <p class="text-muted mb-3">The treasury controller exists to support a healthier long-term token loop.</p>
+                <div class="loop-item"><strong>50%</strong><span>treasury share</span></div>
+                <div class="loop-item"><strong>30%</strong><span>buyback reserve</span></div>
+                <div class="loop-item"><strong>20%</strong><span>burn path</span></div>
+                <p class="text-muted text-sm mt-3">This page replaces the old burn flow. Token sinks now come from protocol utility, treasury routing, and sponsor economics instead of legacy manual reward sink screens.</p>
+            </div>
+        </div>
+
+        <div class="card mb-6">
+            <h3 class="mb-4"><i class="fas fa-link text-gold mr-2"></i> Live Mainnet Contracts</h3>
+            <div class="flex flex-col gap-3">
+                <div class="contract-row"><span>NECT Token</span><code id="tokenAddress"></code></div>
+                <div class="contract-row"><span>NECT Locker</span><code id="lockerAddress"></code></div>
+                <div class="contract-row"><span>Rewards Escrow</span><code id="escrowAddress"></code></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="flex justify-between items-center mb-4" style="gap: 16px; flex-wrap: wrap;">
+                <div>
+                    <h3><i class="fas fa-rocket text-cyan mr-2"></i> Next User Actions</h3>
+                    <p class="text-muted text-sm">The site is now oriented around NECT, wallet alignment, and claim readiness.</p>
+                </div>
+                <div class="flex gap-3" style="flex-wrap: wrap;">
+                    <a href="deposit.html" class="btn btn-outline"><i class="fas fa-wallet"></i> Wallet Setup</a>
+                    <a href="rewards.html" class="btn btn-primary"><i class="fas fa-gift"></i> Claim Rewards</a>
+                </div>
+            </div>
+            <div class="timeline-grid">
+                <div class="timeline-step"><span>1</span><p>Save the correct Terra Classic wallet on your profile.</p></div>
+                <div class="timeline-step"><span>2</span><p>Complete tasks and wait for epoch finalization.</p></div>
+                <div class="timeline-step"><span>3</span><p>Claim NECT with your own wallet signature.</p></div>
+                <div class="timeline-step"><span>4</span><p>Hold liquid NECT or keep building locked positions for future utility.</p></div>
+            </div>
+        </div>
+    </main>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/features.js"></script>
+    <script>
+        async function initPage() {
+            await HiveTask.init();
+            if (!HiveTask.currentUser) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            document.getElementById('tokenAddress').textContent = window.NECT_TOKEN_ADDRESS;
+            document.getElementById('lockerAddress').textContent = window.NECT_LOCKER_ADDRESS;
+            document.getElementById('escrowAddress').textContent = window.NECT_REWARDS_ESCROW_ADDRESS;
+        }
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+
+    <style>
+        .utility-card { padding: 22px; }
+        .utility-icon {
+            width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-purple)); color: white; font-size: 22px; margin-bottom: 14px;
+        }
+        .loop-item, .contract-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 12px;
+        }
+        .contract-row code { word-break: break-all; }
+        .timeline-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .timeline-step {
+            display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 16px;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+        }
+        .timeline-step span {
+            width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple)); color: white; font-weight: 800; flex-shrink: 0;
+        }
+        .timeline-step p { margin: 0; }
+        @media (max-width: 900px) {
+            .grid.grid-cols-3, .grid.grid-cols-2, .timeline-grid { grid-template-columns: 1fr; }
+            .loop-item, .contract-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</body>
+</html>

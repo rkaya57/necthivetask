@@ -1,0 +1,466 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NECT Token - Nectar Hive Task</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <style>
+        .token-hero-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .token-contract-card {
+            padding: 18px;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .token-contract-card code {
+            display: block;
+            margin-top: 10px;
+            word-break: break-all;
+            color: #dfe8f4;
+            font-size: 12px;
+        }
+
+        .token-contract-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .tokenomics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .utility-matrix {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .matrix-card {
+            padding: 20px;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .launch-facts {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .scenario-shell {
+            display: grid;
+            gap: 18px;
+        }
+
+        @media (max-width: 980px) {
+            .token-hero-grid,
+            .tokenomics-grid,
+            .utility-matrix,
+            .launch-facts {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo"><img src="assets/logo.png" alt="Nectar Hive" class="logo-img"><span>Nectar <span class="text-gradient">Hive</span></span></a>
+            <nav class="nav">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="mission.html" class="nav-link">Vision</a>
+                <a href="nect.html" class="nav-link active">NECT</a>
+                <a href="how-to-earn.html" class="nav-link">How It Works</a>
+                <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+                <a href="faq.html" class="nav-link">FAQ</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+            </nav>
+            <div class="header-actions">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Start Earning</a>
+                <button class="mobile-menu-btn"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: 124px; padding-bottom: 84px;">
+        <section class="launch-banner mb-6">
+            <div class="launch-banner-row">
+                <div class="launch-banner-copy">
+                    <div class="panel-label"><i class="fas fa-gem"></i> Live Token Layer</div>
+                    <strong style="font-size: 1.05rem; color: #fff4d0;">NECT is already wired into the live Terra Classic claim stack and is designed around utility, alignment, and sponsor-driven growth.</strong>
+                </div>
+                <div class="action-row">
+                    <a href="dashboard/rewards.html" class="btn btn-primary"><i class="fas fa-gift"></i> Claim Center</a>
+                    <a href="dashboard/deposit.html" class="btn btn-outline"><i class="fas fa-wallet"></i> Wallet Setup</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="token-hero-grid mb-6">
+            <div class="brand-surface">
+                <div class="panel-label"><i class="fas fa-link"></i> CW20 on Terra Classic</div>
+                <h1 class="page-title" style="margin-top: 18px;">NECT is the utility token behind the Nectar Hive reward engine.</h1>
+                <p class="page-subtitle" style="max-width: 60ch;">NECT powers epoch rewards, locked alignment, and the broader campaign value layer. It exists to support real platform use instead of acting like a simple instant-payout farm token.</p>
+                <div class="pill-row" style="margin-top: 18px;">
+                    <span class="status-pill"><i class="fas fa-scale-balanced"></i> 100,000,000 max supply</span>
+                    <span class="status-pill"><i class="fas fa-lock"></i> 30 / 70 claim split</span>
+                    <span class="status-pill"><i class="fas fa-wallet"></i> user-signed claims</span>
+                </div>
+                <div class="launch-facts" style="margin-top: 22px;">
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Ticker</div>
+                        <div class="metric-value">NECT</div>
+                        <div class="metric-hint">Nectar utility token</div>
+                    </div>
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Claim Model</div>
+                        <div class="metric-value">30 / 70</div>
+                        <div class="metric-hint">30% liquid, 70% locked</div>
+                    </div>
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Network</div>
+                        <div class="metric-value">LUNC</div>
+                        <div class="metric-hint">Built for Terra Classic communities</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-brand-showcase" style="min-height: 100%;">
+                <div class="hero-logo-frame">
+                    <img src="assets/logo.png" alt="NECT Logo">
+                </div>
+                <div style="margin-top: 22px;">
+                    <div class="panel-label"><i class="fas fa-bullseye"></i> Positioning</div>
+                    <h3 style="margin-top: 16px; font-size: 1.6rem;">Utility first, emissions controlled, locking built into the reward path.</h3>
+                    <p class="text-secondary" style="margin-top: 12px;">That mix is what makes NECT different from short-cycle reward tokens. Users earn it through validated activity, not immediate auto-payout loops.</p>
+                </div>
+                <div class="stack-list" style="margin-top: 20px;">
+                    <div class="brand-proof-card">
+                        <div class="metric-kicker">Platform Role</div>
+                        <strong>NECT coordinates claims, lock alignment, and future premium campaign access.</strong>
+                    </div>
+                    <div class="brand-proof-card">
+                        <div class="metric-kicker">Design Goal</div>
+                        <strong>Reduce pure farm-and-dump behavior while keeping the token useful inside the product.</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tokenomics-grid mb-6">
+            <div class="card">
+                <h2 class="mb-4"><i class="fas fa-chart-pie text-gold mr-2"></i> Tokenomics Snapshot</h2>
+                <div class="stack-list">
+                    <div class="info-strip"><span>Max Supply</span><strong>100,000,000 NECT</strong></div>
+                    <div class="info-strip"><span>Launch Structure</span><strong>Controlled liquidity, controlled emissions</strong></div>
+                    <div class="info-strip"><span>Claim Split</span><strong>30% liquid / 70% locked</strong></div>
+                    <div class="info-strip"><span>Emission Logic</span><strong>Epoch based, not instant task payout</strong></div>
+                </div>
+            </div>
+            <div class="card">
+                <h2 class="mb-4"><i class="fas fa-shield-halved text-cyan mr-2"></i> Why this structure matters</h2>
+                <div class="stack-list">
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-layer-group"></i></div><div><strong>HP before tokens</strong><p class="text-secondary mb-0">This lets the platform review quality before the reward becomes liquid.</p></div></div>
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-scale-balanced"></i></div><div><strong>Utility over extraction</strong><p class="text-secondary mb-0">NECT is designed around claim utility, lock utility, and campaign value capture.</p></div></div>
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-chart-line"></i></div><div><strong>Better launch behavior</strong><p class="text-secondary mb-0">The split claim path helps reduce obvious instant sell pressure.</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="contract-badge-strip mb-6">
+            <div class="token-contract-card">
+                <div class="metric-kicker">Token Contract</div>
+                <strong>Live mainnet NECT</strong>
+                <code>terra1thnzsf2487z6z7d5c4k9dnnec72pnmkt40npcprkf9y0gnxm9szsqd8mjf</code>
+                <div class="token-contract-actions">
+                    <button class="btn btn-sm btn-outline" onclick="copyContract('nectTokenAddress')"><i class="fas fa-copy"></i> Copy</button>
+                    <a class="btn btn-sm btn-outline" target="_blank" rel="noopener noreferrer" href="https://finder.hexxagon.io/columbus-5/address/terra1thnzsf2487z6z7d5c4k9dnnec72pnmkt40npcprkf9y0gnxm9szsqd8mjf"><i class="fas fa-up-right-from-square"></i> Finder</a>
+                </div>
+            </div>
+            <div class="token-contract-card">
+                <div class="metric-kicker">Locker Contract</div>
+                <strong>Alignment and lock positions</strong>
+                <code>terra1hm5z5p2cks0lv8kt5sampgzzz3l9d4x33pgyxcvdwte6sstcqsnqw29vg7</code>
+                <div class="token-contract-actions">
+                    <button class="btn btn-sm btn-outline" onclick="copyContract('nectLockerAddress')"><i class="fas fa-copy"></i> Copy</button>
+                    <a class="btn btn-sm btn-outline" target="_blank" rel="noopener noreferrer" href="https://finder.hexxagon.io/columbus-5/address/terra1hm5z5p2cks0lv8kt5sampgzzz3l9d4x33pgyxcvdwte6sstcqsnqw29vg7"><i class="fas fa-up-right-from-square"></i> Finder</a>
+                </div>
+            </div>
+            <div class="token-contract-card">
+                <div class="metric-kicker">Rewards Escrow</div>
+                <strong>Weekly claim settlement</strong>
+                <code>terra1z350drvtz33k3dcpkgcz2xuerl5p5dy8ud0zjyns796xuq7t9fjs2dx3sk</code>
+                <div class="token-contract-actions">
+                    <button class="btn btn-sm btn-outline" onclick="copyContract('nectEscrowAddress')"><i class="fas fa-copy"></i> Copy</button>
+                    <a class="btn btn-sm btn-outline" target="_blank" rel="noopener noreferrer" href="https://finder.hexxagon.io/columbus-5/address/terra1z350drvtz33k3dcpkgcz2xuerl5p5dy8ud0zjyns796xuq7t9fjs2dx3sk"><i class="fas fa-up-right-from-square"></i> Finder</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="surface-grid-2 mb-6">
+            <div class="card">
+                <div class="panel-label"><i class="fas fa-sliders"></i> Interactive Tokenomics Views</div>
+                <div class="scenario-shell" style="margin-top: 18px;">
+                    <div class="scenario-switcher">
+                        <button class="scenario-button active" data-scenario="launch">Launch</button>
+                        <button class="scenario-button" data-scenario="growth">Growth</button>
+                        <button class="scenario-button" data-scenario="mature">Mature</button>
+                    </div>
+                    <div class="scenario-grid">
+                        <div class="scenario-card">
+                            <div class="metric-kicker">Liquidity Focus</div>
+                            <strong id="scenarioLiquidity">1,000,000 NECT in first pool</strong>
+                            <p class="text-secondary mb-0" id="scenarioLiquidityHint" style="margin-top: 10px;">Controlled depth for cleaner price discovery.</p>
+                        </div>
+                        <div class="scenario-card">
+                            <div class="metric-kicker">Epoch Budget</div>
+                            <strong id="scenarioBudget">1,000 NECT weekly budget</strong>
+                            <p class="text-secondary mb-0" id="scenarioBudgetHint" style="margin-top: 10px;">Enough to be meaningful without opening a reckless emission profile.</p>
+                        </div>
+                        <div class="scenario-card">
+                            <div class="metric-kicker">Staker Share</div>
+                            <strong id="scenarioStaker">20% for lockers</strong>
+                            <p class="text-secondary mb-0" id="scenarioStakerHint" style="margin-top: 10px;">A balanced launch band that rewards alignment without overpaying passive lockers.</p>
+                        </div>
+                        <div class="scenario-card">
+                            <div class="metric-kicker">Priority</div>
+                            <strong id="scenarioPriority">User growth and proof</strong>
+                            <p class="text-secondary mb-0" id="scenarioPriorityHint" style="margin-top: 10px;">First prove the weekly quest-to-claim engine with real users.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="flex justify-between items-center mb-4" style="gap: 16px; flex-wrap: wrap;">
+                    <div>
+                        <h2><i class="fas fa-copy text-cyan mr-2"></i> Copy-Ready Contracts</h2>
+                        <p class="text-muted text-sm">Use these for explorers, listings, forum posts, and community dashboards.</p>
+                    </div>
+                    <a href="dashboard/rewards.html" class="btn btn-primary"><i class="fas fa-gift"></i> Open Rewards</a>
+                </div>
+                <div class="stack-list">
+                    <div class="copy-inline-row">
+                        <span>NECT Token</span>
+                        <code id="nectTokenAddress">terra1thnzsf2487z6z7d5c4k9dnnec72pnmkt40npcprkf9y0gnxm9szsqd8mjf</code>
+                        <button class="btn btn-sm btn-outline" onclick="copyContract('nectTokenAddress')"><i class="fas fa-copy"></i></button>
+                    </div>
+                    <div class="copy-inline-row">
+                        <span>NECT Locker</span>
+                        <code id="nectLockerAddress">terra1hm5z5p2cks0lv8kt5sampgzzz3l9d4x33pgyxcvdwte6sstcqsnqw29vg7</code>
+                        <button class="btn btn-sm btn-outline" onclick="copyContract('nectLockerAddress')"><i class="fas fa-copy"></i></button>
+                    </div>
+                    <div class="copy-inline-row">
+                        <span>Rewards Escrow</span>
+                        <code id="nectEscrowAddress">terra1z350drvtz33k3dcpkgcz2xuerl5p5dy8ud0zjyns796xuq7t9fjs2dx3sk</code>
+                        <button class="btn btn-sm btn-outline" onclick="copyContract('nectEscrowAddress')"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="mb-4"><i class="fas fa-bullseye text-gold mr-2"></i> Core Utility</h2>
+                <div class="stack-list">
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-calendar-week"></i></div><div><strong>Epoch rewards</strong><p class="text-secondary mb-0">Approved work becomes NECT allocations through the weekly epoch engine.</p></div></div>
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-lock"></i></div><div><strong>Locked alignment</strong><p class="text-secondary mb-0">Claims are split into liquid and locked portions to keep incentives healthier.</p></div></div>
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-bullhorn"></i></div><div><strong>Campaign value</strong><p class="text-secondary mb-0">Premium quests and sponsor tooling can anchor long-term utility around NECT.</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card mb-6">
+            <div class="panel-label"><i class="fas fa-road"></i> NECT Release Path</div>
+            <div class="timeline-list" style="margin-top: 18px;">
+                <div class="timeline-entry">
+                    <div class="timeline-marker"><i class="fas fa-list-check"></i></div>
+                    <div>
+                        <strong>1. Users finish approved work and build HP.</strong>
+                        <p class="text-secondary" style="margin-top: 8px;">The platform scores contribution before any token becomes liquid. This is the first guardrail against low-quality farming.</p>
+                    </div>
+                </div>
+                <div class="timeline-entry">
+                    <div class="timeline-marker"><i class="fas fa-calendar-week"></i></div>
+                    <div>
+                        <strong>2. Weekly epochs finalize on-chain claim rights.</strong>
+                        <p class="text-secondary" style="margin-top: 8px;">Off-chain moderation and scoring are converted into claimable NECT allocations through the rewards escrow.</p>
+                    </div>
+                </div>
+                <div class="timeline-entry">
+                    <div class="timeline-marker"><i class="fas fa-hand-holding-heart"></i></div>
+                    <div>
+                        <strong>3. Claims split into liquid and locked delivery.</strong>
+                        <p class="text-secondary" style="margin-top: 8px;">The liquid share reaches the wallet while the locked share opens an aligned position inside the locker contract.</p>
+                    </div>
+                </div>
+                <div class="timeline-entry">
+                    <div class="timeline-marker"><i class="fas fa-gem"></i></div>
+                    <div>
+                        <strong>4. Utility compounds through future access, sponsored growth, and staker share.</strong>
+                        <p class="text-secondary" style="margin-top: 8px;">This turns NECT into a working layer inside the product instead of a simple extraction token.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="utility-matrix mb-6">
+            <div class="matrix-card">
+                <div class="panel-label"><i class="fas fa-route"></i> Claim Path</div>
+                <div class="stack-list" style="margin-top: 18px;">
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-list-check"></i></div><div><strong>Complete quests and earn HP</strong><p class="text-secondary mb-0">NECT is not sprayed instantly. The platform first scores approved work.</p></div></div>
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-calendar-week"></i></div><div><strong>Wait for the weekly epoch</strong><p class="text-secondary mb-0">Backend finalization turns HP into live on-chain claim rights.</p></div></div>
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-hand-holding-heart"></i></div><div><strong>Claim liquid and locked NECT</strong><p class="text-secondary mb-0">Your wallet signs the claim while the split model routes locked NECT to the locker.</p></div></div>
+                </div>
+            </div>
+            <div class="matrix-card">
+                <div class="panel-label"><i class="fas fa-grid-2"></i> Utility Matrix</div>
+                <div class="stack-list" style="margin-top: 18px;">
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-unlock-keyhole"></i></div><div><strong>Claim utility</strong><p class="text-secondary mb-0">NECT is the asset delivered through the platform’s weekly reward flow.</p></div></div>
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-lock"></i></div><div><strong>Lock utility</strong><p class="text-secondary mb-0">The locked share creates room for future boosted access, gated quests, and stronger alignment.</p></div></div>
+                    <div class="stack-item"><div class="stack-icon"><i class="fas fa-briefcase"></i></div><div><strong>Campaign utility</strong><p class="text-secondary mb-0">Sponsored campaigns can grow around NECT as the platform’s shared coordination layer.</p></div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="surface-grid-2 mb-6">
+            <div class="card">
+                <div class="panel-label"><i class="fas fa-scale-balanced"></i> Staker Reward Policy</div>
+                <h2 style="margin-top: 16px;">Staker rewards are budgeted, not unlimited.</h2>
+                <p class="text-secondary" style="margin-top: 12px;">By default, `20%` of each epoch budget is reserved for active lockers and the rest stays focused on validated quest contribution. This keeps NECT more balanced than pure farm-token models.</p>
+                <div class="stack-list" style="margin-top: 18px;">
+                    <div class="info-strip"><span>Recommended launch share</span><strong>20% to active lockers</strong></div>
+                    <div class="info-strip"><span>Calculation basis</span><strong>Lock power, not raw amount only</strong></div>
+                    <div class="info-strip"><span>Adjustment bands</span><strong>15% / 20% / 25%</strong></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="panel-label"><i class="fas fa-calculator"></i> Practical Read</div>
+                <h2 style="margin-top: 16px;">A `5,000 NECT` epoch with a `20%` staker share creates a `1,000 NECT` staker pool.</h2>
+                <p class="text-secondary" style="margin-top: 12px;">That pool is then split by active lock power. A wallet with `10%` of total active lock power would estimate around `100 NECT` from the staker side of that epoch.</p>
+                <div class="action-row" style="margin-top: 18px;">
+                    <a href="dashboard/staking.html" class="btn btn-primary"><i class="fas fa-lock"></i> Open Lock Center</a>
+                    <a href="STAKING-REWARD-POLICY.md" class="btn btn-outline"><i class="fas fa-file-lines"></i> Read Policy</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-box">
+            <div class="surface-grid-2" style="align-items: center;">
+                <div>
+                    <div class="panel-label"><i class="fas fa-bolt"></i> Best Next Step</div>
+                    <h2 class="cta-title" style="margin-top: 18px;">If you want to experience NECT, do not start from the token address. Start from the product flow.</h2>
+                    <p class="cta-description">Save a wallet, complete quests, wait for epoch finalization, and use the live claim center. That gives you the clearest view of what NECT is actually for.</p>
+                </div>
+                <div class="action-row" style="justify-content: flex-end;">
+                    <a href="dashboard/deposit.html" class="btn btn-primary btn-lg"><i class="fas fa-wallet"></i> Wallet Setup</a>
+                    <a href="dashboard/rewards.html" class="btn btn-outline btn-lg"><i class="fas fa-gift"></i> Rewards</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <img src="assets/logo.png" alt="Nectar Hive" class="footer-logo">
+                <div>
+                    <h3>Nectar Hive Task</h3>
+                    <p>Terra Classic quest platform with weekly NECT claims.</p>
+                </div>
+            </div>
+            <div class="footer-links">
+                <a href="about.html">About</a>
+                <a href="how-to-earn.html">How It Works</a>
+                <a href="faq.html">FAQ</a>
+                <a href="privacy-policy.html">Privacy Policy</a>
+                <a href="terms-of-service.html">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        const scenarioData = {
+            launch: {
+                liquidity: '1,000,000 NECT in first pool',
+                liquidityHint: 'Controlled depth for cleaner price discovery.',
+                budget: '1,000 NECT weekly budget',
+                budgetHint: 'Enough to be meaningful without opening a reckless emission profile.',
+                staker: '20% for lockers',
+                stakerHint: 'A balanced launch band that rewards alignment without overpaying passive lockers.',
+                priority: 'User growth and proof',
+                priorityHint: 'First prove the weekly quest-to-claim engine with real users.'
+            },
+            growth: {
+                liquidity: '1,500,000 to 2,000,000 NECT liquidity',
+                liquidityHint: 'Scale only after the first live epochs behave well under real usage.',
+                budget: '2,000 to 3,000 NECT weekly budget',
+                budgetHint: 'Support broader campaigns once proof of demand exists.',
+                staker: '20% to 25% for lockers',
+                stakerHint: 'Increase only when active lock power and user count both grow.',
+                priority: 'Sponsored campaigns',
+                priorityHint: 'Let paid growth campaigns and premium access begin to support demand.'
+            },
+            mature: {
+                liquidity: 'Multi-pool, multi-campaign support',
+                liquidityHint: 'Only after product usage, lock depth, and community trust are strong.',
+                budget: 'Variable by revenue and treasury policy',
+                budgetHint: 'Move toward smarter budgeting instead of static emissions.',
+                staker: 'Revenue-aware reward mix',
+                stakerHint: 'The healthiest mature model adds real platform revenue to the incentive base.',
+                priority: 'Governance and value capture',
+                priorityHint: 'NECT becomes a coordination and access layer, not just a reward path.'
+            }
+        };
+
+        function copyContract(id) {
+            const value = document.getElementById(id).textContent;
+            navigator.clipboard.writeText(value).then(() => {
+                if (window.HiveTask && HiveTask.showToast) {
+                    HiveTask.showToast('success', 'Copied', 'Contract address copied to clipboard.');
+                }
+            });
+        }
+
+        function applyScenario(name) {
+            const scenario = scenarioData[name] || scenarioData.launch;
+            document.getElementById('scenarioLiquidity').textContent = scenario.liquidity;
+            document.getElementById('scenarioLiquidityHint').textContent = scenario.liquidityHint;
+            document.getElementById('scenarioBudget').textContent = scenario.budget;
+            document.getElementById('scenarioBudgetHint').textContent = scenario.budgetHint;
+            document.getElementById('scenarioStaker').textContent = scenario.staker;
+            document.getElementById('scenarioStakerHint').textContent = scenario.stakerHint;
+            document.getElementById('scenarioPriority').textContent = scenario.priority;
+            document.getElementById('scenarioPriorityHint').textContent = scenario.priorityHint;
+
+            document.querySelectorAll('.scenario-button').forEach((button) => {
+                button.classList.toggle('active', button.dataset.scenario === name);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.scenario-button').forEach((button) => {
+                button.addEventListener('click', () => applyScenario(button.dataset.scenario));
+            });
+            applyScenario('launch');
+        });
+    </script>
+</body>
+</html>

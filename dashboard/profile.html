@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <style>
+        .avatar-choice-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .avatar-choice {
+            padding: 14px;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.02);
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .avatar-choice:hover,
+        .avatar-choice.active {
+            border-color: rgba(255,214,139,0.22);
+            color: #fff4d0;
+            background: rgba(255,214,139,0.06);
+            transform: translateY(-1px);
+        }
+
+        .avatar-choice i {
+            font-size: 18px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .security-note {
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        @media (max-width: 780px) {
+            .avatar-choice-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="tasks.html" class="sidebar-link"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="completed.html" class="sidebar-link"><i class="fas fa-check-circle"></i> Completed</a>
+            <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+            <a href="deposit.html" class="sidebar-link"><i class="fas fa-wallet"></i> Wallet Setup</a>
+            <a href="staking.html" class="sidebar-link"><i class="fas fa-lock"></i> Lock Center</a>
+            <a href="burn.html" class="sidebar-link"><i class="fas fa-gem"></i> Token Utility</a>
+            <a href="referral.html" class="sidebar-link"><i class="fas fa-users"></i> Referrals</a>
+            <a href="leaderboard.html" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+            <a href="profile.html" class="sidebar-link active"><i class="fas fa-user"></i> Profile</a>
+            <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+            <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-section-title">Account</div>
+            <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header flex justify-between items-center">
+            <div>
+                <h1 class="page-title"><i class="fas fa-user text-purple mr-2"></i> My Profile</h1>
+                <p class="page-subtitle">Manage your identity, wallet alignment, security, and current NECT claim overview.</p>
+            </div>
+            <span class="badge badge-purple" id="profileClaimStatusBadge">Checking</span>
+        </div>
+
+        <section class="panel-hero mb-6">
+            <div class="panel-label"><i class="fas fa-id-badge"></i> Identity and Readiness</div>
+            <div class="profile-shell-grid" style="margin-top: 22px;">
+                <div class="identity-card">
+                    <div class="identity-avatar" id="avatarDisplay"><i class="fas fa-cube"></i></div>
+                    <div>
+                        <div class="metric-kicker">Profile Snapshot</div>
+                        <h2 id="profileDisplayName" style="margin-bottom: 8px;">Loading...</h2>
+                        <p class="text-secondary mb-2" id="profileWalletInline">Wallet: -</p>
+                        <p class="text-secondary mb-0">Keep your username, wallet, and contact fields current so rewards and partner campaigns can flow cleanly.</p>
+                    </div>
+                </div>
+
+                <div class="metric-grid-3">
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Claimable Epochs</div>
+                        <div class="metric-value" id="profileClaimEpochCount">0</div>
+                        <div class="metric-hint">Epochs currently ready to claim</div>
+                    </div>
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Liquid NECT</div>
+                        <div class="metric-value text-cyan" id="profileClaimLiquid">0</div>
+                        <div class="metric-hint">Wallet delivery after claim</div>
+                    </div>
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Locked NECT</div>
+                        <div class="metric-value text-gold" id="profileClaimLocked">0</div>
+                        <div class="metric-hint">Sent directly into the locker</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="profile-shell-grid">
+            <div class="stack-list">
+                <section class="card">
+                    <h3 class="mb-4"><i class="fas fa-pen-ruler text-purple mr-2"></i> Profile Information</h3>
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bio">Bio</label>
+                            <textarea id="bio" class="form-input" rows="3" placeholder="Introduce yourself and your Terra Classic focus..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" class="form-input" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="wallet">Terra Classic Wallet Address</label>
+                            <div class="action-row">
+                                <input type="text" id="wallet" class="form-input" placeholder="terra1..." style="flex: 1 1 300px;">
+                                <button type="button" class="btn btn-outline" id="connectProfileWalletBtn"><i class="fas fa-plug"></i> Connect Wallet</button>
+                            </div>
+                            <p class="text-muted text-sm mt-2" id="walletStatus"></p>
+                        </div>
+                        <div class="form-group">
+                            <label for="telegram">Telegram Username</label>
+                            <input type="text" id="telegram" class="form-input" placeholder="@username">
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <div class="flex justify-between items-center mb-4" style="gap: 16px; flex-wrap: wrap;">
+                        <div>
+                            <h3><i class="fas fa-swatchbook text-gold mr-2"></i> Profile Icon</h3>
+                            <p class="text-muted text-sm">Choose a clean profile symbol for your dashboard identity.</p>
+                        </div>
+                        <span class="badge badge-gold" id="avatarChoiceLabel">hex</span>
+                    </div>
+                    <div class="avatar-choice-grid" id="avatarChoiceGrid">
+                        <button type="button" class="avatar-choice" data-avatar="hex"><i class="fas fa-cube"></i> Hex</button>
+                        <button type="button" class="avatar-choice" data-avatar="drop"><i class="fas fa-droplet"></i> Drop</button>
+                        <button type="button" class="avatar-choice" data-avatar="spark"><i class="fas fa-star"></i> Spark</button>
+                        <button type="button" class="avatar-choice" data-avatar="vault"><i class="fas fa-shield-halved"></i> Vault</button>
+                    </div>
+                </section>
+            </div>
+
+            <div class="stack-list">
+                <section class="card">
+                    <h3 class="mb-4"><i class="fas fa-lock text-cyan mr-2"></i> Security</h3>
+                    <form id="passwordForm">
+                        <div class="form-group">
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" class="form-input" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" class="form-input" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-secondary"><i class="fas fa-key"></i> Update Password</button>
+                    </form>
+                    <div class="security-note mt-4">
+                        <span class="metric-kicker">Important</span>
+                        <strong>Keep your dashboard account and Terra wallet management separate.</strong>
+                        <p class="text-secondary mb-0" style="margin-top: 8px;">Your password protects your site session. Your wallet still signs NECT claims independently in Galaxy Station.</p>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h3 class="mb-4"><i class="fas fa-chart-column text-purple mr-2"></i> Activity and Level</h3>
+                    <div class="metric-grid-3">
+                        <div class="metric-tile">
+                            <div class="metric-kicker">Day Streak</div>
+                            <div class="metric-value" id="statStreak">0</div>
+                            <div class="metric-hint">Daily HP consistency</div>
+                        </div>
+                        <div class="metric-tile">
+                            <div class="metric-kicker">Active Days</div>
+                            <div class="metric-value" id="statDays">0</div>
+                            <div class="metric-hint">Tracked platform activity</div>
+                        </div>
+                        <div class="metric-tile">
+                            <div class="metric-kicker">Total HP Earned</div>
+                            <div class="metric-value" id="statPoints">0</div>
+                            <div class="metric-hint">Lifetime score across quests</div>
+                        </div>
+                    </div>
+                    <div class="info-strip mt-4">
+                        <div>
+                            <span class="metric-kicker">Current Level</span>
+                            <strong id="memberLevel">Bronze</strong>
+                        </div>
+                        <span class="text-secondary" id="nextLevelText">1000 HP to next level</span>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="flex justify-between items-center mb-4" style="gap: 16px; flex-wrap: wrap;">
+                        <div>
+                            <h3><i class="fas fa-gem text-gold mr-2"></i> NECT Claim Snapshot</h3>
+                            <p class="text-muted text-sm">Quick access to the same live claim data shown on the rewards page.</p>
+                        </div>
+                        <div class="action-row">
+                            <button class="btn btn-outline" id="profileRefreshClaimBtn"><i class="fas fa-rotate-right"></i> Refresh</button>
+                            <button class="btn btn-primary" id="profileClaimBtn" disabled><i class="fas fa-hand-holding-heart"></i> Claim NECT</button>
+                        </div>
+                    </div>
+                    <div id="profileClaimList" class="stack-list"></div>
+                    <p class="text-muted text-sm mt-3" id="profileClaimHelp">Preparing live claim status...</p>
+                </section>
+            </div>
+        </section>
+    </main>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item active"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/features.js"></script>
+    <script src="../js/terra-wallet-bridge.bundle.js"></script>
+    <script src="../js/wallet-connector.js"></script>
+    <script>
+        const avatarMap = {
+            hex: '<i class="fas fa-cube"></i>',
+            drop: '<i class="fas fa-droplet"></i>',
+            spark: '<i class="fas fa-star"></i>',
+            vault: '<i class="fas fa-shield-halved"></i>'
+        };
+
+        let selectedAvatar = 'hex';
+        let profileClaimState = null;
+
+        function formatProfileNectAmount(rawAmount) {
+            const amount = Number(rawAmount || 0) / 1000000;
+            if (!Number.isFinite(amount)) return '0';
+            return amount.toLocaleString(undefined, { maximumFractionDigits: 2 });
+        }
+
+        function setProfileClaimBadge(text, type) {
+            const badge = document.getElementById('profileClaimStatusBadge');
+            badge.className = `badge badge-${type || 'purple'}`;
+            badge.textContent = text;
+        }
+
+        function renderAvatarChoice(value) {
+            selectedAvatar = value || 'hex';
+            document.getElementById('avatarDisplay').innerHTML = avatarMap[selectedAvatar] || avatarMap.hex;
+            document.getElementById('avatarChoiceLabel').textContent = selectedAvatar;
+            document.querySelectorAll('.avatar-choice').forEach((button) => {
+                button.classList.toggle('active', button.dataset.avatar === selectedAvatar);
+            });
+        }
+
+        function renderLevel(user) {
+            const points = user?.points || 0;
+            const info = HiveTask.getLevelInfo(points);
+            const remaining = info.next ? Math.max((info.next.min || 0) - points, 0) : 0;
+            document.getElementById('memberLevel').textContent = info.current.name;
+            document.getElementById('nextLevelText').textContent = info.next
+                ? `${remaining.toLocaleString()} HP to ${info.next.name}`
+                : 'Top level reached';
+        }
+
+        function renderStats(user) {
+            document.getElementById('statStreak').textContent = (user?.streak || 0).toLocaleString();
+            document.getElementById('statDays').textContent = (user?.active_days || 0).toLocaleString();
+            document.getElementById('statPoints').textContent = (user?.total_earned || user?.points || 0).toLocaleString();
+            document.getElementById('profileDisplayName').textContent = user?.username || user?.name || 'Member';
+            document.getElementById('profileWalletInline').textContent = `Wallet: ${HiveTask.getCurrentWalletAddress() || '-'}`;
+            renderLevel(user);
+        }
+
+        function renderProfileClaimState(state) {
+            const listEl = document.getElementById('profileClaimList');
+            const claimBtn = document.getElementById('profileClaimBtn');
+            const helpEl = document.getElementById('profileClaimHelp');
+
+            document.getElementById('profileClaimEpochCount').textContent = String(state?.claimableCount || 0);
+            document.getElementById('profileClaimLiquid').textContent = formatProfileNectAmount(state?.summary?.liquidNectAmount);
+            document.getElementById('profileClaimLocked').textContent = formatProfileNectAmount(state?.summary?.lockedNectAmount);
+
+            if (!state || !state.ok) {
+                listEl.innerHTML = `
+                    <div class="empty-state" style="padding: 28px 18px;">
+                        <div class="empty-state-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                        <h3 class="empty-state-title">NECT summary unavailable</h3>
+                        <p class="empty-state-description">${state?.error || 'Claim API not reachable.'}</p>
+                    </div>
+                `;
+                claimBtn.disabled = true;
+                setProfileClaimBadge('Unavailable', 'red');
+                helpEl.textContent = 'Save the correct Terra wallet in your profile to use claim.';
+                return;
+            }
+
+            if (!state.claimableCount) {
+                listEl.innerHTML = `
+                    <div class="empty-state" style="padding: 28px 18px;">
+                        <div class="empty-state-icon"><i class="fas fa-box-open"></i></div>
+                        <h3 class="empty-state-title">No claimable NECT yet</h3>
+                        <p class="empty-state-description">Epoch allocations will appear here after backend finalization.</p>
+                    </div>
+                `;
+                claimBtn.disabled = true;
+                setProfileClaimBadge('No Claim', 'cyan');
+                helpEl.textContent = `Wallet: ${state?.profile?.walletAddress || '-'}`;
+                return;
+            }
+
+            listEl.innerHTML = state.claimableEpochs.map((item) => `
+                <div class="stack-item">
+                    <div class="stack-icon"><i class="fas fa-calendar-week"></i></div>
+                    <div style="flex: 1;">
+                        <strong>Epoch #${item.epochNumber}</strong>
+                        <p class="text-secondary mb-0">Liquid ${formatProfileNectAmount(item.liquidNectAmount)} ${window.NECT_TOKEN_SYMBOL} and locked ${formatProfileNectAmount(item.lockedNectAmount)} ${window.NECT_TOKEN_SYMBOL}</p>
+                    </div>
+                    <span class="badge badge-gold">${formatProfileNectAmount(item.totalNectAmount)} ${window.NECT_TOKEN_SYMBOL}</span>
+                </div>
+            `).join('');
+
+            claimBtn.disabled = !state.execute?.executeMsg;
+            setProfileClaimBadge('Claimable', 'green');
+            helpEl.textContent = `Wallet: ${state?.profile?.walletAddress || '-'} • Claim is signed by your own wallet.`;
+        }
+
+        async function loadProfileClaimState() {
+            setProfileClaimBadge('Checking', 'purple');
+            document.getElementById('profileClaimList').innerHTML = '<div class="stack-item"><div class="text-muted">Loading claim state...</div></div>';
+            profileClaimState = await HiveTask.fetchNectClaimState();
+            renderProfileClaimState(profileClaimState);
+        }
+
+        async function connectWalletForProfile() {
+            const button = document.getElementById('connectProfileWalletBtn');
+            const originalHtml = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+
+            try {
+                const result = await walletConnector.connect();
+                document.getElementById('wallet').value = result.address;
+                document.getElementById('walletStatus').textContent = 'Wallet connected. Save changes to sync your profile mirror.';
+                button.innerHTML = `<i class="fas fa-check"></i> ${walletConnector.formatAddress(result.address)}`;
+            } catch (error) {
+                HiveTask.showToast('error', 'Wallet Error', error.message);
+                button.innerHTML = originalHtml;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function handleProfileSave(event) {
+            event.preventDefault();
+            const user = HiveTask.currentUser;
+
+            const payload = {
+                username: document.getElementById('username').value.trim(),
+                bio: document.getElementById('bio').value.trim(),
+                telegram: document.getElementById('telegram').value.trim(),
+                wallet: document.getElementById('wallet').value.trim(),
+                avatar: selectedAvatar
+            };
+
+            try {
+                const data = await window.supabaseFetch('users?id=eq.' + user.id, {
+                    method: 'PATCH',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify(payload)
+                });
+
+                const updatedUser = data && data[0] ? data[0] : { ...user, ...payload, wallet_address: payload.wallet };
+                updatedUser.wallet_address = updatedUser.wallet_address || updatedUser.wallet || payload.wallet;
+
+                HiveTask.currentUser = updatedUser;
+                sessionStorage.setItem('currentUser', JSON.stringify(updatedUser));
+                await HiveTask.syncProfileMirror(updatedUser);
+
+                document.getElementById('walletStatus').textContent = 'Profile updated and wallet mirror synced successfully.';
+                renderStats(updatedUser);
+                await loadProfileClaimState();
+                HiveTask.showToast('success', 'Profile Updated', 'Your profile has been refreshed for live NECT claims.');
+            } catch (error) {
+                HiveTask.showToast('error', 'Save Failed', error.message);
+            }
+        }
+
+        async function handlePasswordUpdate(event) {
+            event.preventDefault();
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                HiveTask.showToast('warning', 'Password Mismatch', 'New password fields must match.');
+                return;
+            }
+
+            try {
+                const result = await HiveTask.updateUserPassword(newPassword);
+                if (result && result.success !== false) {
+                    HiveTask.showToast('success', 'Password Updated', 'Your account password was updated.');
+                    document.getElementById('passwordForm').reset();
+                } else {
+                    HiveTask.showToast('error', 'Password Update Failed', result?.message || 'Unable to update password.');
+                }
+            } catch (error) {
+                HiveTask.showToast('error', 'Password Update Failed', error.message);
+            }
+        }
+
+        async function handleClaimFromProfile() {
+            const button = document.getElementById('profileClaimBtn');
+            const originalHtml = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Claiming...';
+
+            try {
+                if (!profileClaimState) {
+                    await loadProfileClaimState();
+                }
+                const result = await HiveTask.executeNectClaim(profileClaimState);
+                HiveTask.showToast('success', 'NECT Claim Sent', result.txHash || 'Transaction submitted from wallet.');
+                document.getElementById('profileClaimHelp').textContent = result.txHash
+                    ? `Claim tx submitted: ${result.txHash}`
+                    : 'Claim tx submitted. Waiting for backend sync.';
+                setProfileClaimBadge('Pending Sync', 'gold');
+            } catch (error) {
+                HiveTask.showToast('error', 'Claim Failed', error.message);
+                button.disabled = false;
+            } finally {
+                button.innerHTML = originalHtml;
+            }
+        }
+
+        function fillProfileForm(user) {
+            document.getElementById('username').value = user?.username || '';
+            document.getElementById('bio').value = user?.bio || '';
+            document.getElementById('email').value = user?.email || '';
+            document.getElementById('wallet').value = HiveTask.getCurrentWalletAddress() || '';
+            document.getElementById('telegram').value = user?.telegram || '';
+            renderAvatarChoice(user?.avatar || 'hex');
+            renderStats(user || {});
+        }
+
+        async function initPage() {
+            await HiveTask.init();
+            const user = HiveTask.currentUser;
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            fillProfileForm(user);
+            await loadProfileClaimState();
+
+            document.getElementById('profileForm').addEventListener('submit', handleProfileSave);
+            document.getElementById('passwordForm').addEventListener('submit', handlePasswordUpdate);
+            document.getElementById('connectProfileWalletBtn').addEventListener('click', connectWalletForProfile);
+            document.getElementById('profileRefreshClaimBtn').addEventListener('click', loadProfileClaimState);
+            document.getElementById('profileClaimBtn').addEventListener('click', handleClaimFromProfile);
+            document.querySelectorAll('.avatar-choice').forEach((button) => {
+                button.addEventListener('click', () => renderAvatarChoice(button.dataset.avatar));
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

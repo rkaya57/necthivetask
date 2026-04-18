@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <style>
+        .game-page { padding: 100px 20px 60px; min-height: 100vh; }
+        .game-header { text-align: center; margin-bottom: 40px; }
+        .game-header h1 { font-size: 36px; margin-bottom: 10px; }
+        .game-header p { color: var(--text-secondary); }
+        .games-section { max-width: 900px; margin: 0 auto; }
+        .games-section h2 { font-size: 20px; margin-bottom: 20px; color: var(--text-secondary); }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            margin: 20px 20px 0;
+            transition: all 0.3s;
+        }
+        .back-btn:hover { background: var(--bg-card-hover); }
+        .reward-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 20px;
+            color: var(--accent-gold);
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 28px; font-weight: 700; color: var(--accent-purple); }
+        .stat-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; }
+        @media (max-width: 768px) {
+            .stats-bar { gap: 18px; flex-wrap: wrap; }
+            .game-page { padding-top: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> <span data-i18n="back">Back</span></a>
+
+    <div class="game-page">
+        <div class="game-header">
+            <h1><i class="fas fa-gamepad"></i> <span data-i18n="games">Games</span></h1>
+            <p>Play small skill games, have fun, and earn bonus HP.</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="gamesPlayed">0</div>
+                <div class="stat-label">Played</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="gamesWon">0</div>
+                <div class="stat-label">Won</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalBonus">0</div>
+                <div class="stat-label">Bonus HP</div>
+            </div>
+        </div>
+
+        <div class="games-section">
+            <h2><i class="fas fa-trophy"></i> Game Room</h2>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 20px;" id="playStatus">You can play today.</p>
+            <div class="games-container">
+                <div class="game-card" onclick="openMemoryGame()">
+                    <div class="game-icon">🧠</div>
+                    <h3 class="game-title" data-i18n="memoryGame">Memory Game</h3>
+                    <p class="game-description">Match the cards and finish with fewer moves for a stronger HP bonus.</p>
+                    <div class="reward-badge"><i class="fas fa-coins"></i> 50-150 HP</div>
+                </div>
+
+                <div class="game-card" onclick="openQuizGame()">
+                    <div class="game-icon">🧩</div>
+                    <h3 class="game-title" data-i18n="quizGame">Quiz Contest</h3>
+                    <p class="game-description">Answer NECT and platform questions correctly before the timer ends.</p>
+                    <div class="reward-badge"><i class="fas fa-coins"></i> 50-200 HP</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="memoryModal">
+        <div class="game-modal-content">
+            <button class="game-modal-close" onclick="closeMemoryGame()"><i class="fas fa-times"></i></button>
+            <h2><i class="fas fa-brain"></i> <span data-i18n="memoryGame">Memory Game</span></h2>
+            <div class="game-stats">
+                <div class="game-stat">
+                    <div class="game-stat-value" id="memoryMoves">0</div>
+                    <div class="game-stat-label">Moves</div>
+                </div>
+                <div class="game-stat">
+                    <div class="game-stat-value" id="memoryTime">0</div>
+                    <div class="game-stat-label">Time</div>
+                </div>
+            </div>
+            <div class="memory-game" id="memoryBoard"></div>
+            <button class="btn btn-primary" style="margin-top: 20px;" onclick="restartMemory()">
+                <i class="fas fa-redo"></i> <span data-i18n="playAgain">Play Again</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="game-modal" id="quizModal">
+        <div class="game-modal-content">
+            <button class="game-modal-close" onclick="closeQuizGame()"><i class="fas fa-times"></i></button>
+            <h2><i class="fas fa-question-circle"></i> <span data-i18n="quizGame">Quiz Contest</span></h2>
+            <div class="game-stats">
+                <div class="game-stat">
+                    <div class="game-stat-value" id="quizScore">0</div>
+                    <div class="game-stat-label">Score</div>
+                </div>
+                <div class="game-stat">
+                    <div class="game-stat-value" id="quizQuestion">1/10</div>
+                    <div class="game-stat-label">Question</div>
+                </div>
+            </div>
+            <div class="quiz-progress">
+                <div class="quiz-progress-bar" id="quizProgressBar"></div>
+            </div>
+            <div class="quiz-timer" id="quizTimer">30</div>
+            <div class="quiz-question" id="quizQuestionText">Question will appear here</div>
+            <div class="quiz-options" id="quizOptions"></div>
+        </div>
+    </div>
+
+    <div class="game-modal" id="resultModal">
+        <div class="game-modal-content">
+            <div class="game-icon" style="width: 100px; height: 100px; font-size: 48px; margin: 0 auto 20px;">🏆</div>
+            <h2 id="resultTitle"><span data-i18n="gameOver">Game Over</span></h2>
+            <div class="quiz-score" id="resultScore">0</div>
+            <p style="color: var(--text-secondary);" id="resultMessage">Nice work.</p>
+            <div class="game-stats" style="margin-top: 30px;">
+                <div class="game-stat">
+                    <div class="game-stat-value" id="resultTime">0</div>
+                    <div class="game-stat-label">Time</div>
+                </div>
+                <div class="game-stat">
+                    <div class="game-stat-value" id="resultCorrect">0</div>
+                    <div class="game-stat-label">Correct</div>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top: 20px;" onclick="closeResultModal()">
+                <i class="fas fa-check"></i> OK
+            </button>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/features.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/sounds.js"></script>
+    <script>
+        const MEMORY_ICONS = ['🐝', '🦋', '🌟', '🚀', '💎', '🔥', '⚡', '🌙'];
+
+        const QUIZ_QUESTIONS = [
+            { q: 'Which blockchain network does NECT launch on?', options: ['Ethereum', 'Terra Classic', 'Solana', 'Polygon'], correct: 1 },
+            { q: 'What is the point system on the platform?', options: ['XP', 'HP', 'LP', 'DP'], correct: 1 },
+            { q: 'What happens after HP is finalized?', options: ['Instant cashout', 'Weekly NECT epoch allocation', 'NFT mint', 'Nothing'], correct: 1 },
+            { q: 'What is the platform token symbol?', options: ['NECT', 'HIVE', 'LUNC', 'HP'], correct: 0 },
+            { q: 'What does the lock center do?', options: ['Burn tokens', 'Store NECT in lock positions', 'Mint new tokens', 'Create tasks'], correct: 1 },
+            { q: 'How often do claimable epochs usually cycle?', options: ['Daily', 'Weekly', 'Monthly', 'Yearly'], correct: 1 },
+            { q: 'Which is a community link?', options: ['X', 'Telegram', 'Discord', 'All of them'], correct: 3 },
+            { q: 'What does Premium membership unlock?', options: ['More tasks', 'Special badge', 'Both', 'Nothing'], correct: 2 },
+            { q: 'What is shown in the claim center?', options: ['Only wallet address', 'Claimable epochs and NECT split', 'Only ranking', 'Validator list'], correct: 1 },
+            { q: 'What does locked NECT improve?', options: ['Epoch alignment and lock power', 'Browser speed', 'Gas fees', 'Password reset'], correct: 0 }
+        ];
+
+        let gameStats = JSON.parse(localStorage.getItem('gameStats')) || { played: 0, won: 0, bonus: 0, lastPlayed: null };
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let memoryMoves = 0;
+        let memoryTime = 0;
+        let memoryTimer = null;
+
+        let quizScore = 0;
+        let quizQuestionIndex = 0;
+        let quizTimer = null;
+        let quizTimeLeft = 30;
+        let correctAnswers = 0;
+
+        function canPlayGame() {
+            return gameStats.lastPlayed !== new Date().toDateString();
+        }
+
+        function getRemainingTime() {
+            const now = new Date();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+            const diff = tomorrow - now;
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            return `${hours}h ${minutes}m`;
+        }
+
+        function initGames() {
+            UI.initParticles({ count: 15 });
+            UI.initFadeIn();
+            i18n.init();
+            updateGameStats();
+            updatePlayStatus();
+        }
+
+        function updateGameStats() {
+            document.getElementById('gamesPlayed').textContent = gameStats.played;
+            document.getElementById('gamesWon').textContent = gameStats.won;
+            document.getElementById('totalBonus').textContent = gameStats.bonus;
+        }
+
+        function updatePlayStatus() {
+            const canPlay = canPlayGame();
+            document.querySelectorAll('.game-card').forEach((card) => {
+                card.style.opacity = canPlay ? '1' : '0.6';
+                card.style.pointerEvents = canPlay ? 'auto' : 'none';
+            });
+
+            const statusEl = document.getElementById('playStatus');
+            if (statusEl) {
+                statusEl.textContent = canPlay ? 'You can play today.' : `Come back tomorrow: ${getRemainingTime()}`;
+                statusEl.style.color = canPlay ? 'var(--accent-green)' : 'var(--text-muted)';
+            }
+        }
+
+        function openMemoryGame() {
+            if (!canPlayGame()) {
+                UI.toast('warning', 'Wait a bit', `You already played today. Come back in ${getRemainingTime()}.`);
+                return;
+            }
+
+            document.getElementById('memoryModal').classList.add('active');
+            restartMemory();
+        }
+
+        function closeMemoryGame() {
+            document.getElementById('memoryModal').classList.remove('active');
+            if (memoryTimer) clearInterval(memoryTimer);
+        }
+
+        function restartMemory() {
+            memoryCards = [...MEMORY_ICONS, ...MEMORY_ICONS].sort(() => Math.random() - 0.5);
+            flippedCards = [];
+            matchedPairs = 0;
+            memoryMoves = 0;
+            memoryTime = 0;
+
+            if (memoryTimer) clearInterval(memoryTimer);
+            memoryTimer = setInterval(() => {
+                memoryTime += 1;
+                document.getElementById('memoryTime').textContent = memoryTime;
+            }, 1000);
+
+            renderMemoryBoard();
+            document.getElementById('memoryMoves').textContent = 0;
+            document.getElementById('memoryTime').textContent = 0;
+        }
+
+        function renderMemoryBoard() {
+            const board = document.getElementById('memoryBoard');
+            board.innerHTML = memoryCards.map((icon, index) => `
+                <div class="memory-card" data-index="${index}" onclick="flipCard(${index})">
+                    <div class="card-front">?</div>
+                    <div class="card-back">${icon}</div>
+                </div>
+            `).join('');
+        }
+
+        function flipCard(index) {
+            const cards = document.querySelectorAll('.memory-card');
+            const card = cards[index];
+            if (card.classList.contains('flipped') || card.classList.contains('matched') || flippedCards.length >= 2) return;
+
+            Sounds.click();
+            card.classList.add('flipped');
+            flippedCards.push({ index, icon: memoryCards[index] });
+
+            if (flippedCards.length === 2) {
+                memoryMoves += 1;
+                document.getElementById('memoryMoves').textContent = memoryMoves;
+
+                if (flippedCards[0].icon === flippedCards[1].icon) {
+                    Sounds.success();
+                    setTimeout(() => {
+                        cards[flippedCards[0].index].classList.add('matched');
+                        cards[flippedCards[1].index].classList.add('matched');
+                        matchedPairs += 1;
+                        flippedCards = [];
+
+                        if (matchedPairs === MEMORY_ICONS.length) {
+                            endMemoryGame();
+                        }
+                    }, 500);
+                } else {
+                    Sounds.error();
+                    setTimeout(() => {
+                        cards[flippedCards[0].index].classList.remove('flipped');
+                        cards[flippedCards[1].index].classList.remove('flipped');
+                        flippedCards = [];
+                    }, 1000);
+                }
+            }
+        }
+
+        function endMemoryGame() {
+            clearInterval(memoryTimer);
+            const bonus = Math.max(150 - (memoryMoves * 5) - (memoryTime * 2), 50);
+
+            gameStats.played += 1;
+            gameStats.bonus += bonus;
+            gameStats.lastPlayed = new Date().toDateString();
+            gameStats.won += 1;
+            localStorage.setItem('gameStats', JSON.stringify(gameStats));
+
+            showResult(bonus, memoryTime, true);
+            updateGameStats();
+            updatePlayStatus();
+            closeMemoryGame();
+        }
+
+        function openQuizGame() {
+            if (!canPlayGame()) {
+                UI.toast('warning', 'Wait a bit', `You already played today. Come back in ${getRemainingTime()}.`);
+                return;
+            }
+
+            document.getElementById('quizModal').classList.add('active');
+            startQuiz();
+        }
+
+        function closeQuizGame() {
+            document.getElementById('quizModal').classList.remove('active');
+            if (quizTimer) clearInterval(quizTimer);
+        }
+
+        function startQuiz() {
+            quizScore = 0;
+            quizQuestionIndex = 0;
+            correctAnswers = 0;
+            shuffleArray(QUIZ_QUESTIONS);
+            showQuestion();
+
+            if (quizTimer) clearInterval(quizTimer);
+            quizTimer = setInterval(() => {
+                quizTimeLeft -= 1;
+                document.getElementById('quizTimer').textContent = quizTimeLeft;
+                if (quizTimeLeft <= 0) {
+                    nextQuestion();
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            if (quizQuestionIndex >= QUIZ_QUESTIONS.length) {
+                endQuiz();
+                return;
+            }
+
+            const question = QUIZ_QUESTIONS[quizQuestionIndex];
+            document.getElementById('quizQuestionText').textContent = question.q;
+            document.getElementById('quizScore').textContent = quizScore;
+            document.getElementById('quizQuestion').textContent = `${quizQuestionIndex + 1}/${QUIZ_QUESTIONS.length}`;
+            document.getElementById('quizProgressBar').style.width = `${(quizQuestionIndex / QUIZ_QUESTIONS.length) * 100}%`;
+
+            quizTimeLeft = 30;
+            document.getElementById('quizTimer').textContent = quizTimeLeft;
+
+            document.getElementById('quizOptions').innerHTML = question.options.map((option, index) => `
+                <button class="quiz-option" onclick="selectAnswer(${index})">${option}</button>
+            `).join('');
+        }
+
+        function selectAnswer(index) {
+            const question = QUIZ_QUESTIONS[quizQuestionIndex];
+            const options = document.querySelectorAll('.quiz-option');
+
+            options.forEach((option, optionIndex) => {
+                option.disabled = true;
+                if (optionIndex === question.correct) option.classList.add('correct');
+                if (optionIndex === index && optionIndex !== question.correct) option.classList.add('wrong');
+            });
+
+            if (index === question.correct) {
+                Sounds.coin();
+                quizScore += 10 + Math.floor(quizTimeLeft / 3);
+                correctAnswers += 1;
+            } else {
+                Sounds.error();
+            }
+
+            setTimeout(nextQuestion, 1000);
+        }
+
+        function nextQuestion() {
+            quizQuestionIndex += 1;
+            showQuestion();
+        }
+
+        function endQuiz() {
+            clearInterval(quizTimer);
+
+            const bonus = quizScore;
+            gameStats.played += 1;
+            gameStats.bonus += bonus;
+            gameStats.lastPlayed = new Date().toDateString();
+            if (correctAnswers >= 5) gameStats.won += 1;
+            localStorage.setItem('gameStats', JSON.stringify(gameStats));
+
+            showResult(bonus, 300 - quizTimeLeft, correctAnswers >= 5);
+            updateGameStats();
+            updatePlayStatus();
+            closeQuizGame();
+        }
+
+        function showResult(points, time, won) {
+            document.getElementById('resultScore').textContent = `${points} HP`;
+            document.getElementById('resultTime').textContent = `${time}s`;
+            document.getElementById('resultCorrect').textContent = correctAnswers;
+            document.getElementById('resultTitle').textContent = won ? 'Congratulations!' : 'Game Over';
+            document.getElementById('resultMessage').textContent = won ? `You won ${points} HP.` : 'Nice try. You can do better next time.';
+
+            if (won && HiveTask.currentUser) {
+                addBonusPoints(points);
+            }
+
+            document.getElementById('resultModal').classList.add('active');
+        }
+
+        function closeResultModal() {
+            document.getElementById('resultModal').classList.remove('active');
+        }
+
+        async function addBonusPoints(points) {
+            try {
+                await HiveTask.addPoints(points, 'Games bonus reward');
+                await HiveTask.refreshCurrentUser();
+                UI.toast('success', 'Bonus!', `${points} HP has been added to your account.`);
+            } catch (error) {
+                console.error('Error adding bonus:', error);
+                UI.toast('warning', 'Saved locally', 'Your game result was stored, but the HP sync needs another try.');
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let index = array.length - 1; index > 0; index -= 1) {
+                const swapIndex = Math.floor(Math.random() * (index + 1));
+                [array[index], array[swapIndex]] = [array[swapIndex], array[index]];
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initGames);
+    </script>
+</body>
+</html>

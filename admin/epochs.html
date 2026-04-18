@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Epoch Operations - Nectar Hive Task</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <i class="fas fa-hexagon-vertical-nft"></i>
+                <span>NECTAR HIVE</span>
+            </a>
+            <span class="admin-badge"><i class="fas fa-shield-alt"></i> ADMIN</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="users.html"><i class="fas fa-users"></i> Users</a>
+            <a href="tasks.html"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="submissions.html"><i class="fas fa-file-upload"></i> Submissions</a>
+            <a href="epochs.html" class="active"><i class="fas fa-calendar-week"></i> Epoch Operations</a>
+            <a href="contest.html"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content admin-main">
+        <header class="admin-header">
+            <h1><i class="fas fa-calendar-week"></i> Epoch Operations</h1>
+        </header>
+
+        <div class="container-fluid">
+            <div class="admin-stats-row mb-6">
+                <div class="admin-stat-card"><div class="admin-stat-icon revenue"><i class="fas fa-calendar-week"></i></div><div class="admin-stat-info"><div class="admin-stat-value" id="openEpochs">0</div><div class="admin-stat-label">Open Epochs</div></div></div>
+                <div class="admin-stat-card"><div class="admin-stat-icon pending"><i class="fas fa-clock"></i></div><div class="admin-stat-info"><div class="admin-stat-value" id="pendingAllocations">0</div><div class="admin-stat-label">Pending Allocations</div></div></div>
+                <div class="admin-stat-card"><div class="admin-stat-icon tasks"><i class="fas fa-check-circle"></i></div><div class="admin-stat-info"><div class="admin-stat-value" id="claimedAllocations">0</div><div class="admin-stat-label">Claimed Allocations</div></div></div>
+                <div class="admin-stat-card"><div class="admin-stat-icon users"><i class="fas fa-gem"></i></div><div class="admin-stat-info"><div class="admin-stat-value" id="claimedAmount">0</div><div class="admin-stat-label">Claimed NECT</div></div></div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-list"></i> Epoch Queue</h3></div>
+                    <div class="card-body"><div id="epochList" class="activity-list"></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-hand-holding-heart"></i> Recent Claims</h3></div>
+                    <div class="card-body"><div id="claimList" class="activity-list"></div></div>
+                </div>
+                <div class="card" style="grid-column: 1 / -1;">
+                    <div class="card-header"><h3><i class="fas fa-gear"></i> Backend Jobs</h3></div>
+                    <div class="card-body"><div id="jobList" class="activity-list"></div></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        async function safeFetch(path) {
+            try {
+                return await supabaseFetch(path, { method: 'GET' }) || [];
+            } catch (error) {
+                console.warn('Epoch fetch fallback for', path, error.message);
+                return [];
+            }
+        }
+
+        function formatTimeAgo(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            const diff = Math.floor((Date.now() - date.getTime()) / 1000);
+            if (diff < 60) return 'Just now';
+            if (diff < 3600) return `${Math.floor(diff / 60)} minutes ago`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)} hours ago`;
+            return `${Math.floor(diff / 86400)} days ago`;
+        }
+
+        function formatNect(raw) {
+            return (Number(raw || 0) / 1000000).toLocaleString(undefined, { maximumFractionDigits: 2 });
+        }
+
+        function renderEmpty(id, icon, message) {
+            document.getElementById(id).innerHTML = `<div class="empty-state"><i class="fas ${icon}"></i><p>${message}</p></div>`;
+        }
+
+        async function initPage() {
+            if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const [epochs, allocations, jobs] = await Promise.all([
+                safeFetch('epochs?order=created_at.desc&select=*'),
+                safeFetch('epoch_allocations?order=updated_at.desc&select=*'),
+                safeFetch('system_jobs?order=created_at.desc&select=*')
+            ]);
+
+            const openEpochs = epochs.filter((epoch) => ['draft', 'open', 'calculating'].includes(epoch.status));
+            const pendingAllocations = allocations.filter((allocation) => ['pending_submission', 'submitted', 'claimable'].includes(allocation.onchain_status));
+            const claimedAllocations = allocations.filter((allocation) => allocation.onchain_status === 'claimed');
+
+            document.getElementById('openEpochs').textContent = openEpochs.length;
+            document.getElementById('pendingAllocations').textContent = pendingAllocations.length;
+            document.getElementById('claimedAllocations').textContent = claimedAllocations.length;
+            document.getElementById('claimedAmount').textContent = `${formatNect(claimedAllocations.reduce((sum, item) => sum + Number(item.total_nect_amount || 0), 0))} NECT`;
+
+            if (!epochs.length) {
+                renderEmpty('epochList', 'fa-calendar-week', 'No epochs yet');
+            } else {
+                document.getElementById('epochList').innerHTML = epochs.slice(0, 12).map((epoch) => `
+                    <div class="activity-item">
+                        <div class="activity-icon"><i class="fas fa-calendar-week"></i></div>
+                        <div class="activity-content">
+                            <p>Epoch #${epoch.epoch_number || '-'} is <strong>${epoch.status}</strong></p>
+                            <span class="activity-time">${formatTimeAgo(epoch.updated_at || epoch.created_at)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            if (!allocations.length) {
+                renderEmpty('claimList', 'fa-hand-holding-heart', 'No allocations yet');
+            } else {
+                document.getElementById('claimList').innerHTML = allocations.slice(0, 12).map((allocation) => `
+                    <div class="activity-item">
+                        <div class="activity-icon"><i class="fas fa-gem"></i></div>
+                        <div class="activity-content">
+                            <p>${formatNect(allocation.total_nect_amount)} NECT is <strong>${allocation.onchain_status}</strong></p>
+                            <span class="activity-time">${formatTimeAgo(allocation.claimed_at || allocation.updated_at || allocation.created_at)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            if (!jobs.length) {
+                renderEmpty('jobList', 'fa-gear', 'No backend jobs yet');
+            } else {
+                document.getElementById('jobList').innerHTML = jobs.slice(0, 12).map((job) => `
+                    <div class="activity-item">
+                        <div class="activity-icon"><i class="fas fa-gear"></i></div>
+                        <div class="activity-content">
+                            <p>${job.job_type} job is <strong>${job.status}</strong></p>
+                            <span class="activity-time">${formatTimeAgo(job.finished_at || job.started_at || job.created_at)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

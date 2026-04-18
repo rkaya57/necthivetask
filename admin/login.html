@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Nectar Hive Task</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+        }
+        
+        .login-card {
+            background: rgba(22, 33, 62, 0.98);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5),
+                        0 0 100px rgba(139, 92, 246, 0.1);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+        
+        .login-logo img {
+            width: 50px;
+            height: 50px;
+        }
+        
+        .login-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        
+        .login-title span {
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .login-subtitle {
+            color: #9ca3af;
+            font-size: 14px;
+        }
+        
+        .admin-badge-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            padding: 8px 16px;
+            border-radius: 50px;
+            color: #a78bfa;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            color: #9ca3af;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 16px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 14px 14px 45px;
+            background: rgba(15, 15, 35, 0.9);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+        
+        .form-input::placeholder {
+            color: #6b7280;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+        
+        .login-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .credentials-box {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+        }
+        
+        .credentials-box h4 {
+            color: #a78bfa;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .credentials-box code {
+            display: block;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px 15px;
+            border-radius: 8px;
+            color: #e5e7eb;
+            font-size: 13px;
+            font-family: 'Consolas', monospace;
+        }
+        
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+        
+        .back-link:hover {
+            color: #8b5cf6;
+        }
+        
+        .back-link i {
+            margin-right: 5px;
+        }
+        
+        .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 30px 25px;
+            }
+            
+            .login-logo {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .login-title {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">
+                    <img src="../assets/logo.png" alt="Nectar Hive Task">
+                </div>
+                <h1 class="login-title">Nectar <span>Hive Task</span></h1>
+                <p class="login-subtitle">Admin Panel Login</p>
+                <div class="admin-badge-header">
+                    <i class="fas fa-shield-alt"></i>
+                    Admin Panel
+                </div>
+            </div>
+            
+            <div id="errorMessage" class="error-message"></div>
+            
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label for="adminEmail">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="adminEmail" class="form-input" 
+                               placeholder="kaya57.77@gmail.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="adminPassword">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="adminPassword" class="form-input" 
+                               placeholder="Enter your password" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login
+                </button>
+            </form>
+            
+            <div class="credentials-box">
+                <h4><i class="fas fa-key"></i> Login Credentials</h4>
+                <code>kaya57.77@gmail.com / Pl111111*</code>
+            </div>
+            
+            <a href="../index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Home
+            </a>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        function showError(msg) {
+            const el = document.getElementById('errorMessage');
+            if (el) {
+                el.textContent = msg;
+                el.classList.add('show');
+            }
+            console.error('Error:', msg);
+        }
+        
+        function hideError() {
+            const el = document.getElementById('errorMessage');
+            if (el) el.classList.remove('show');
+        }
+
+        async function initLogin() {
+            await HiveTask.init();
+            
+            const form = document.getElementById('adminLoginForm');
+            if (!form) {
+                console.error('Form not found!');
+                return;
+            }
+            
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                hideError();
+                
+                const btn = document.getElementById('loginBtn');
+                if (!btn) return;
+                
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+                
+                const email = document.getElementById('adminEmail').value.trim();
+                const password = document.getElementById('adminPassword').value;
+                
+                console.log('Attempting login with:', email);
+                
+                try {
+                    if (typeof HiveTask === 'undefined') {
+                        throw new Error('HiveTask failed to load!');
+                    }
+                    
+                    const result = await HiveTask.login(email, password);
+                    console.log('Login result:', result);
+                    
+                    if (result.success && result.user) {
+                        console.log('User is_admin:', result.user.is_admin);
+                        console.log('User isAdmin:', result.user.isAdmin);
+                        
+                        // Debug: Also check the full user object
+                        console.log('Full user:', result.user);
+                        
+                        // Check both is_admin and isAdmin
+                        const isAdmin = result.user.is_admin === true || result.user.is_admin === 'true' || 
+                                       result.user.isAdmin === true || result.user.isAdmin === 'true' ||
+                                       result.user.is_admin === 1;
+                        
+                        if (isAdmin) {
+                            sessionStorage.setItem('adminLoggedIn', 'true');
+                            sessionStorage.setItem('currentUser', JSON.stringify(result.user));
+                            window.location.href = 'dashboard.html';
+                        } else {
+                            showError('This account does not have admin privileges! (is_admin: ' + result.user.is_admin + ')');
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+                        }
+                    } else {
+                        showError(result.message || 'Invalid email or password!');
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    showError('Error: ' + error.message);
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initLogin);
+        } else {
+            initLogin();
+        }
+
+        if (sessionStorage.getItem('adminLoggedIn') === 'true') {
+            window.location.href = 'dashboard.html';
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            UI.initParticles({ count: 20 });
+            UI.initFadeIn();
+        });
+    </script>
+</body>
+</html>

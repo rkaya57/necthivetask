@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contest - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .contest-hero {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(6, 182, 212, 0.2));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .contest-prize {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+        
+        .contest-countdown {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .countdown-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .countdown-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #f59e0b;
+        }
+        
+        .countdown-label {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+        
+        .contest-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .participant-row {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .rank-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .rank-1 { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #000; }
+        .rank-2 { background: linear-gradient(135deg, #94a3b8, #cbd5e1); color: #000; }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32, #daa520); color: #000; }
+        .rank-other { background: rgba(139, 92, 246, 0.3); }
+        
+        .join-btn {
+            background: linear-gradient(135deg, #8b5cf6, #06b6d4);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .join-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .join-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .deposit-address {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 15px 0;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .copy-btn {
+            background: rgba(139, 92, 246, 0.3);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .upload-section {
+            border: 2px dashed rgba(139, 92, 246, 0.5);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            margin: 15px 0;
+        }
+        
+        .upload-section:hover {
+            border-color: #8b5cf6;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-logo">
+                    <i class="fas fa-hexagon-vertical-nft"></i>
+                    <span>NECTAR HIVE</span>
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="tasks.html"><i class="fas fa-tasks"></i> Tasks</a>
+                <a href="games.html"><i class="fas fa-gamepad"></i> Games</a>
+                <a href="contest.html" class="active"><i class="fas fa-trophy"></i> Contest</a>
+                <a href="rewards.html"><i class="fas fa-gift"></i> Rewards</a>
+                <a href="deposit.html"><i class="fas fa-wallet"></i> Wallet Setup</a>
+                <a href="staking.html"><i class="fas fa-lock"></i> Lock Center</a>
+                <a href="burn.html"><i class="fas fa-gem"></i> Token Utility</a>
+                <a href="leaderboard.html"><i class="fas fa-medal"></i> Leaderboard</a>
+                <a href="referral.html"><i class="fas fa-users"></i> Referral</a>
+                <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+                <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="#" onclick="HiveTask.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="dashboard-header">
+                <h1><i class="fas fa-trophy text-gold"></i> Weekly Contest</h1>
+                <div class="header-user">
+                    <span class="user-points"><i class="fas fa-coins"></i> <span data-user-points>0</span> HP</span>
+                    <div class="user-avatar" id="userAvatar">U</div>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="contest-hero">
+                    <h2>🏆 Weekly Contest</h2>
+                    <p>Complete tasks and climb the leaderboard to win NECT prizes and premium ecosystem spots.</p>
+                    
+                    <div class="contest-prize">
+                        <span id="prizePool">0</span> NECT
+                    </div>
+                    <p>Prize Pool</p>
+                    
+                    <div class="contest-countdown" id="countdown">
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="days">0</div>
+                            <div class="countdown-label">Days</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="hours">0</div>
+                            <div class="countdown-label">Hours</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="minutes">0</div>
+                            <div class="countdown-label">Minutes</div>
+                        </div>
+                        <div class="countdown-item">
+                            <div class="countdown-value" id="seconds">0</div>
+                            <div class="countdown-label">Seconds</div>
+                        </div>
+                    </div>
+                    
+                    <button class="join-btn" id="joinBtn" onclick="openJoinModal()">
+                        Join Contest - 120 NECT
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="contest-card">
+                        <h3><i class="fas fa-medal text-gold"></i> How to Win?</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li class="mb-3"><i class="fas fa-check text-green me-2"></i> Complete more tasks than others</li>
+                            <li class="mb-3"><i class="fas fa-check text-green me-2"></i> Submit proof for every task</li>
+                            <li class="mb-3"><i class="fas fa-check text-green me-2"></i> Be in the top 10 to win</li>
+                            <li><i class="fas fa-check text-green me-2"></i> More entries = higher chance!</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="contest-card">
+                        <h3><i class="fas fa-gift text-purple"></i> Prizes</h3>
+                        <ul style="list-style: none; padding: 0;">
+                            <li class="mb-3"><span class="rank-badge rank-1">1</span> 1000 NECT</li>
+                            <li class="mb-3"><span class="rank-badge rank-2">2</span> 750 NECT</li>
+                            <li class="mb-3"><span class="rank-badge rank-3">3</span> 500 NECT</li>
+                            <li><span class="rank-badge rank-other">4-10</span> 50 NECT each</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="contest-card">
+                    <h3><i class="fas fa-users text-cyan"></i> Current Participants</h3>
+                    <div id="participantsList">
+                        <p class="text-muted text-center">No participants yet. Be the first to join!</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="joinModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-trophy text-gold"></i> Join Contest</h3>
+                <button class="modal-close" onclick="closeJoinModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="contest-card">
+                    <h4>Step 1: Send Contest Entry</h4>
+                    <p>Send exactly <strong>120 NECT</strong> or the campaign-approved entry asset to this address:</p>
+                    <div class="deposit-address">
+                        <span id="depositAddress">terra1xxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span>
+                        <button class="copy-btn" onclick="copyAddress()"><i class="fas fa-copy"></i></button>
+                    </div>
+                    <p class="text-muted text-sm">Warning: send only the approved contest entry asset to this address.</p>
+                </div>
+                
+                <div class="contest-card">
+                    <h4>Step 2: Submit Proof</h4>
+                    <div class="form-group">
+                        <label>Transaction Hash (TX Hash)</label>
+                        <input type="text" id="txHash" class="form-input" placeholder="Enter your transaction hash">
+                    </div>
+                    <div class="upload-section" onclick="document.getElementById('proofFile').click()">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 40px; color: #8b5cf6;"></i>
+                        <p>Click to upload payment screenshot</p>
+                        <input type="file" id="proofFile" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+                        <p id="fileName" class="text-sm text-muted"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeJoinModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitEntry()"><i class="fas fa-paper-plane"></i> Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script>
+        let currentUser = null;
+        let selectedFile = null;
+        const CONTEST_WALLET = window.FEE_WALLET || 'terra1u3w8jfkcdz257n2c5muqwpnf7fj3jxnm4y4d7m';
+        const ENTRY_FEE = 120;
+
+        async function initContest() {
+            await HiveTask.init();
+            currentUser = HiveTask.currentUser;
+            
+            if (!currentUser) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            document.getElementById('userAvatar').textContent = (currentUser.username || 'U').charAt(0).toUpperCase();
+            document.querySelectorAll('[data-user-points]').forEach(el => {
+                el.textContent = (currentUser.points || 0).toLocaleString();
+            });
+            
+            document.getElementById('depositAddress').textContent = CONTEST_WALLET;
+            
+            await loadContest();
+        }
+
+        async function loadContest() {
+            try {
+                const contest = await window.supabaseFetch('contests?status=eq.active&select=*&limit=1', { method: 'GET' });
+                
+                if (contest && contest.length > 0) {
+                    const c = contest[0];
+                    document.getElementById('prizePool').textContent = c.prize_pool || 0;
+                    
+                    if (c.end_date) {
+                        startCountdown(new Date(c.end_date));
+                    }
+                }
+                
+                await loadParticipants();
+            } catch (e) {
+                console.error('Error loading contest:', e);
+            }
+        }
+
+        async function loadParticipants() {
+            try {
+                const participants = await window.supabaseFetch(
+                    'contest_participants?status=eq.confirmed&select=*&order=score.desc&limit=10',
+                    { method: 'GET' }
+                );
+                
+                const listEl = document.getElementById('participantsList');
+                
+                if (!participants || participants.length === 0) {
+                    listEl.innerHTML = '<p class="text-muted text-center">No participants yet. Be the first to join!</p>';
+                    return;
+                }
+                
+                listEl.innerHTML = participants.map((p, i) => `
+                    <div class="participant-row">
+                        <div class="rank-badge ${i < 3 ? 'rank-' + (i+1) : 'rank-other'}">${i + 1}</div>
+                        <div style="flex: 1;">
+                            <strong>${p.user_name || 'User'}</strong>
+                            <span class="text-muted"> - ${p.score || 0} points</span>
+                        </div>
+                        ${i < 3 ? '<span class="text-gold"><i class="fas fa-trophy"></i></span>' : ''}
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Error loading participants:', e);
+            }
+        }
+
+        function startCountdown(endDate) {
+            const updateCountdown = () => {
+                const now = new Date().getTime();
+                const distance = new Date(endDate).getTime() - now;
+                
+                if (distance < 0) {
+                    document.getElementById('countdown').innerHTML = '<p>Contest Ended</p>';
+                    return;
+                }
+                
+                document.getElementById('days').textContent = Math.floor(distance / (1000 * 60 * 60 * 24));
+                document.getElementById('hours').textContent = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById('minutes').textContent = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById('seconds').textContent = Math.floor((distance % (1000 * 60)) / 1000);
+            };
+            
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        }
+
+        function openJoinModal() {
+            document.getElementById('joinModal').classList.add('active');
+        }
+
+        function closeJoinModal() {
+            document.getElementById('joinModal').classList.remove('active');
+        }
+
+        function handleFileSelect(event) {
+            selectedFile = event.target.files[0];
+            if (selectedFile) {
+                document.getElementById('fileName').textContent = selectedFile.name;
+            }
+        }
+
+        function copyAddress() {
+            navigator.clipboard.writeText(CONTEST_WALLET);
+            alert('Address copied!');
+        }
+
+        async function submitEntry() {
+            const txHash = document.getElementById('txHash').value.trim();
+            
+            if (!txHash) {
+                alert('Please enter your transaction hash!');
+                return;
+            }
+            
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+            
+            try {
+                const entry = {
+                    user_id: currentUser.id,
+                    contest_id: null,
+                    tx_hash: txHash,
+                    status: 'pending',
+                    score: 0,
+                    joined_at: new Date().toISOString()
+                };
+                
+                const result = await window.supabaseFetch('contest_participants', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify(entry)
+                });
+                
+                alert('Entry submitted! Waiting for admin confirmation.');
+                closeJoinModal();
+            } catch (e) {
+                console.error('Error submitting entry:', e);
+                alert('Error submitting entry. Please try again.');
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit';
+        }
+
+        document.addEventListener('DOMContentLoaded', initContest);
+    </script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="tasks.html" class="sidebar-link"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="completed.html" class="sidebar-link"><i class="fas fa-check-circle"></i> Completed</a>
+            <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+            <a href="deposit.html" class="sidebar-link"><i class="fas fa-wallet"></i> Wallet Setup</a>
+            <a href="staking.html" class="sidebar-link"><i class="fas fa-lock"></i> Lock Center</a>
+            <a href="burn.html" class="sidebar-link"><i class="fas fa-gem"></i> Token Utility</a>
+            <a href="referral.html" class="sidebar-link"><i class="fas fa-users"></i> Referrals</a>
+            <a href="leaderboard.html" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+            <a href="profile.html" class="sidebar-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="notifications.html" class="sidebar-link active"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+            <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <div class="sidebar-divider"></div>
+            <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header flex justify-between items-center">
+            <div>
+                <h1 class="page-title"><i class="fas fa-bell"></i> Notifications</h1>
+                <p class="page-subtitle">Stay updated with your activity</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="markAllRead()">
+                <i class="fas fa-check-double"></i> Mark All Read
+            </button>
+        </div>
+
+        <div class="notifications-container" id="notificationsList">
+            <div class="skeleton-notifications">
+                <div class="skeleton-notif"></div>
+                <div class="skeleton-notif"></div>
+                <div class="skeleton-notif"></div>
+                <div class="skeleton-notif"></div>
+            </div>
+        </div>
+    </main>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        async function initNotifications() {
+            UI.initParticles({ count: 15 });
+            UI.initFadeIn();
+            
+            await HiveTask.init();
+            
+            const user = HiveTask.currentUser;
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            const displayName = user.name || user.username || 'User';
+            const avatarEl = document.getElementById('userAvatar');
+            if (avatarEl) {
+                avatarEl.textContent = displayName.charAt(0).toUpperCase();
+            }
+            document.querySelectorAll('[data-user-name]').forEach(el => el.textContent = displayName);
+            document.querySelectorAll('[data-user-points]').forEach(el => el.textContent = Number(user.points || 0).toLocaleString());
+            
+            await renderNotifications();
+            await updateNotifBadge();
+        }
+
+        async function renderNotifications() {
+            const user = HiveTask.currentUser;
+            if (!user) return;
+            const list = document.getElementById('notificationsList');
+            
+            let notifications = [];
+            try {
+                notifications = await supabaseFetch('notifications?user_id=eq.' + user.id + '&order=created_at.desc&select=*', { method: 'GET' });
+                notifications = notifications || [];
+            } catch (e) {
+                console.error('Error fetching notifications:', e);
+            }
+
+            if (notifications.length === 0) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-bell-slash"></i><p>No notifications</p></div>';
+                return;
+            }
+
+            const icons = {
+                task: 'fa-tasks',
+                reward: 'fa-gift',
+                claim: 'fa-hand-holding-heart',
+                reward: 'fa-gift',
+                referral: 'fa-users',
+                system: 'fa-cog',
+                success: 'fa-check-circle',
+                error: 'fa-times-circle',
+                warning: 'fa-exclamation-triangle'
+            };
+
+            list.innerHTML = notifications.map(n => {
+                const icon = icons[n.type] || 'fa-bell';
+                const isUnread = !n.is_read && !n.read;
+                return `
+                    <div class="notification-item ${isUnread ? 'unread' : ''}" onclick="markRead('${n.id}')">
+                        <div class="notif-icon ${n.type || 'system'}">
+                            <i class="fas ${icon}"></i>
+                        </div>
+                        <div class="notif-content">
+                            <div class="notif-title">${n.title || n.message}</div>
+                            <div class="notif-message">${n.message || ''}</div>
+                            <div class="notif-time">${formatDate(n.created_at)}</div>
+                        </div>
+                        ${isUnread ? '<div class="unread-dot"></div>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function markRead(id) {
+            try {
+                await supabaseFetch('notifications?id=eq.' + id, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ is_read: true })
+                });
+                await renderNotifications();
+                await updateNotifBadge();
+            } catch (e) {
+                console.error('Error marking notification as read:', e);
+            }
+        }
+
+        async function markAllRead() {
+            const user = HiveTask.currentUser;
+            if (!user) return;
+            try {
+                await supabaseFetch('notifications?user_id=eq.' + user.id + '&is_read=eq.false', {
+                    method: 'PATCH',
+                    body: JSON.stringify({ is_read: true })
+                });
+                await renderNotifications();
+                await updateNotifBadge();
+                HiveTask.showToast('success', 'Completed', 'All notifications marked as read');
+            } catch (e) {
+                console.error('Error marking all as read:', e);
+            }
+        }
+
+        async function updateNotifBadge() {
+            const user = HiveTask.currentUser;
+            if (!user) return;
+            try {
+                const unread = await supabaseFetch('notifications?user_id=eq.' + user.id + '&is_read=eq.false&select=id', { method: 'GET' });
+                const count = unread?.length || 0;
+                const badges = document.querySelectorAll('.notif-badge');
+                badges.forEach(badge => {
+                    badge.textContent = count;
+                    badge.style.display = count > 0 ? 'block' : 'none';
+                });
+            } catch (e) {
+                console.error('Error updating badge:', e);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initNotifications);
+    </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Completed Tasks - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="tasks.html" class="sidebar-link"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="completed.html" class="sidebar-link active"><i class="fas fa-check-circle"></i> Completed</a>
+            <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+            <a href="deposit.html" class="sidebar-link"><i class="fas fa-wallet"></i> Wallet Setup</a>
+            <a href="staking.html" class="sidebar-link"><i class="fas fa-lock"></i> Lock Center</a>
+            <a href="burn.html" class="sidebar-link"><i class="fas fa-gem"></i> Token Utility</a>
+            <a href="referral.html" class="sidebar-link"><i class="fas fa-users"></i> Referrals</a>
+            <a href="leaderboard.html" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+            <a href="profile.html" class="sidebar-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+            <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <div class="sidebar-divider"></div>
+            <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">Completed Tasks</h1>
+            <p class="page-subtitle">Your past tasks and their status</p>
+        </div>
+
+        <div class="stats-grid mb-6" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="fas fa-list"></i></div>
+                <div class="stat-value" id="totalCompleted">0</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-check"></i></div>
+                <div class="stat-value" id="approvedCount">0</div>
+                <div class="stat-label">Approved</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon gold"><i class="fas fa-clock"></i></div>
+                <div class="stat-value" id="pendingCount">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="fas fa-times"></i></div>
+                <div class="stat-value" id="rejectedCount">0</div>
+                <div class="stat-label">Rejected</div>
+            </div>
+        </div>
+
+        <div class="tabs mb-6">
+            <div class="tab active" data-tab="tab-all">All</div>
+            <div class="tab" data-tab="tab-approved">Approved</div>
+            <div class="tab" data-tab="tab-pending">Pending</div>
+            <div class="tab" data-tab="tab-rejected">Rejected</div>
+        </div>
+
+        <div id="tab-all" class="tab-content active">
+            <div id="allList" class="flex flex-col gap-4">
+                <div class="page-loading"><div class="spinner"></div><p>Loading...</p></div>
+            </div>
+        </div>
+        <div id="tab-approved" class="tab-content"><div id="approvedList" class="flex flex-col gap-4"></div></div>
+        <div id="tab-pending" class="tab-content"><div id="pendingList" class="flex flex-col gap-4"></div></div>
+        <div id="tab-rejected" class="tab-content"><div id="rejectedList" class="flex flex-col gap-4"></div></div>
+    </main>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        let allTasks = [];
+
+        async function initCompleted() {
+            UI.initParticles({ count: 15 });
+            UI.initFadeIn();
+            
+            await HiveTask.init();
+            
+            if (!HiveTask.currentUser) { window.location.href = '../login.html'; return; }
+            const user = HiveTask.currentUser;
+            const avatarEl = document.getElementById('userAvatar');
+            if (avatarEl) {
+                avatarEl.textContent = (user.name || user.username || 'U').charAt(0).toUpperCase();
+            }
+            document.querySelectorAll('[data-user-name]').forEach(el => el.textContent = user.name || user.username);
+            document.querySelectorAll('[data-user-points]').forEach(el => el.textContent = (user.points || 0).toLocaleString());
+            
+            await loadCompleted();
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    document.getElementById(this.dataset.tab).classList.add('active');
+                });
+            });
+        }
+
+        async function loadCompleted() {
+            const submissions = await HiveTask.getUserSubmissions();
+            allTasks = await HiveTask.getActiveTasks();
+            
+            const approved = submissions.filter(s => s.status === 'approved');
+            const pending = submissions.filter(s => s.status === 'pending');
+            const rejected = submissions.filter(s => s.status === 'rejected');
+            
+            document.getElementById('totalCompleted').textContent = submissions.length;
+            document.getElementById('approvedCount').textContent = approved.length;
+            document.getElementById('pendingCount').textContent = pending.length;
+            document.getElementById('rejectedCount').textContent = rejected.length;
+            
+            function renderTaskList(tasks, containerId) {
+                const container = document.getElementById(containerId);
+                if (tasks.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox text-muted" style="font-size: 48px;"></i><p class="mt-4 text-secondary">No tasks yet</p></div>';
+                    return;
+                }
+                container.innerHTML = tasks.map(s => {
+                    const task = allTasks.find(t => t.id === s.task_id);
+                    const statusColors = { approved: 'success', pending: 'warning', rejected: 'danger' };
+                    const statusLabels = { approved: 'Approved', pending: 'Pending', rejected: 'Rejected' };
+                    const statusIcons = { approved: 'fa-check', pending: 'fa-clock', rejected: 'fa-times' };
+                    
+                    const date = s.created_at ? new Date(s.created_at).toLocaleDateString('en-US') : '-';
+                    
+                    return `
+                        <div class="card hover-lift">
+                            <div class="flex justify-between items-start">
+                                <div class="flex items-center gap-4">
+                                    <div class="task-platform-icon" style="width: 40px; height: 40px; font-size: 18px;">
+                                        <i class="fas ${task ? getPlatformIcon(task.category) : 'fa-tasks'}"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold">${task ? task.title : 'Task'}</h4>
+                                        <p class="text-sm text-muted">${date}</p>
+                                        ${s.proof_link ? `<a href="${s.proof_link}" target="_blank" class="text-sm text-primary"><i class="fas fa-link"></i> Proof Link</a>` : ''}
+                                        ${s.proof ? `<p class="text-sm text-muted mt-1"><i class="fas fa-comment"></i> ${s.proof.substring(0, 50)}${s.proof.length > 50 ? '...' : ''}</p>` : ''}
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-gold font-bold mb-1">${s.status === 'approved' ? '+' : ''}${task ? task.points : 0} HP</div>
+                                    <span class="badge badge-${statusColors[s.status] || 'secondary'}">
+                                        <i class="fas ${statusIcons[s.status] || 'fa-question'}"></i> ${statusLabels[s.status] || s.status}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            renderTaskList(submissions, 'allList');
+            renderTaskList(approved, 'approvedList');
+            renderTaskList(pending, 'pendingList');
+            renderTaskList(rejected, 'rejectedList');
+        }
+
+        function getPlatformIcon(platform) {
+            const icons = { 
+                twitter: 'fa-x-twitter', 
+                telegram: 'fa-telegram', 
+                discord: 'fa-discord', 
+                youtube: 'fa-youtube', 
+                website: 'fa-globe',
+                social: 'fa-share-alt',
+                content: 'fa-file-alt',
+                testing: 'fa-vial',
+                bug: 'fa-bug',
+                translation: 'fa-language'
+            };
+            return icons[platform] || 'fa-tasks';
+        }
+        
+        document.addEventListener('DOMContentLoaded', initCompleted);
+    </script>
+</body>
+</html>

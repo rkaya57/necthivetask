@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contest Management - Nectar Hive Task</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <canvas id="particles" class="particle-canvas"></canvas>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <i class="fas fa-hexagon-vertical-nft"></i>
+                <span>NECTAR HIVE</span>
+            </a>
+            <span class="admin-badge"><i class="fas fa-shield-alt"></i> ADMIN</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="users.html"><i class="fas fa-users"></i> Users</a>
+            <a href="tasks.html"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="submissions.html"><i class="fas fa-file-upload"></i> Submissions</a>
+            <a href="epochs.html"><i class="fas fa-calendar-week"></i> Epoch Operations</a>
+            <a href="contest.html" class="active"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content admin-main">
+        <header class="admin-header">
+            <h1><i class="fas fa-trophy text-gold"></i> Contest Management</h1>
+            <button class="btn btn-primary" onclick="openContestModal()">
+                <i class="fas fa-plus"></i> Create Contest
+            </button>
+        </header>
+
+        <div class="container-fluid">
+            <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="card stat-card">
+                    <div class="stat-icon purple"><i class="fas fa-users"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalParticipants">0</div>
+                        <div class="stat-label">Total Participants</div>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon cyan"><i class="fas fa-coins"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalPrizePool">0 NECT</div>
+                        <div class="stat-label">Prize Pool</div>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="confirmedCount">0</div>
+                        <div class="stat-label">Confirmed</div>
+                    </div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-icon gold"><i class="fas fa-clock"></i></div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="pendingCount">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="header-search">
+                        <input type="text" id="searchParticipants" placeholder="Search by username or tx..." oninput="filterParticipants()">
+                    </div>
+                    <div class="header-filters">
+                        <select id="filterStatus" onchange="filterParticipants()">
+                            <option value="">All Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>TX Hash</th>
+                                    <th>Score</th>
+                                    <th>Rank</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="participantsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="contestModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-trophy"></i> Create Contest</h3>
+                <button class="modal-close" onclick="closeContestModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="contestForm">
+                    <div class="form-group">
+                        <label>Contest Title</label>
+                        <input type="text" id="contestTitle" required placeholder="e.g., Weekly Contest #1">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="contestDescription" rows="3" placeholder="Contest details..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Entry Fee (NECT)</label>
+                            <input type="number" id="entryFee" value="100" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Prize Pool (NECT)</label>
+                            <input type="number" id="prizePool" value="1000" min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="datetime-local" id="endDate">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeContestModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createContest()"><i class="fas fa-save"></i> Create</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="proofModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-image"></i> Payment Proof</h3>
+                <button class="modal-close" onclick="closeProofModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="proofContent"></div>
+            </div>
+            <div class="modal-footer" id="proofActions"></div>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script>
+        let allParticipants = [];
+        let currentContest = null;
+
+        async function init() {
+            console.log('Contest admin initializing...');
+            
+            UI.initParticles({ count: 15 });
+            
+            await HiveTask.init();
+            
+            const adminLoggedIn = sessionStorage.getItem('adminLoggedIn') === 'true';
+            const currentUser = HiveTask.currentUser || JSON.parse(sessionStorage.getItem('currentUser') || 'null');
+            
+            if (!adminLoggedIn || !currentUser) {
+                console.log('Not logged in as admin, redirecting...');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            if (!currentUser.is_admin && !currentUser.isAdmin) {
+                console.log('User is not admin, redirecting...');
+                window.location.href = '../dashboard/dashboard.html';
+                return;
+            }
+            
+            await loadContest();
+            await loadParticipants();
+        }
+
+        function logout() {
+            sessionStorage.removeItem('adminLoggedIn');
+            sessionStorage.removeItem('currentUser');
+            HiveTask.currentUser = null;
+            HiveTask.isAdmin = false;
+            window.location.href = 'login.html';
+        }
+
+        async function loadContest() {
+            try {
+                const contests = await window.supabaseFetch('contests?status=eq.active&select=*&limit=1', { method: 'GET' });
+                if (contests && contests.length > 0) {
+                    currentContest = contests[0];
+                    document.getElementById('totalPrizePool').textContent = (currentContest.prize_pool || 0) + ' NECT';
+                }
+            } catch (e) {
+                console.error('Error loading contest:', e);
+            }
+        }
+
+        async function loadParticipants() {
+            try {
+                const participants = await window.supabaseFetch(
+                    'contest_participants?select=*&order=score.desc',
+                    { method: 'GET' }
+                );
+                allParticipants = participants || [];
+                updateStats();
+                filterParticipants();
+            } catch (e) {
+                console.error('Error loading participants:', e);
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalParticipants').textContent = allParticipants.length;
+            document.getElementById('pendingCount').textContent = allParticipants.filter(p => p.status === 'pending').length;
+            document.getElementById('confirmedCount').textContent = allParticipants.filter(p => p.status === 'confirmed').length;
+        }
+
+        function filterParticipants() {
+            const search = document.getElementById('searchParticipants').value.toLowerCase();
+            const status = document.getElementById('filterStatus').value;
+            
+            const filtered = allParticipants.filter(p => {
+                const matchSearch = !search || (p.tx_hash || '').toLowerCase().includes(search);
+                const matchStatus = !status || p.status === status;
+                return matchSearch && matchStatus;
+            });
+            
+            renderParticipants(filtered);
+        }
+
+        function renderParticipants(participants) {
+            const tbody = document.getElementById('participantsTableBody');
+            if (participants.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center">No participants found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = participants.map(p => {
+                const statusClass = p.status === 'confirmed' ? 'success' : p.status === 'rejected' ? 'danger' : 'warning';
+                const statusLabel = p.status === 'confirmed' ? 'Confirmed' : p.status === 'rejected' ? 'Rejected' : 'Pending';
+                const date = p.joined_at ? new Date(p.joined_at).toLocaleDateString() : '-';
+                
+                return `
+                    <tr>
+                        <td><strong>User ${p.user_id?.slice(0, 8)}</strong></td>
+                        <td><code>${(p.tx_hash || '-').slice(0, 20)}...</code></td>
+                        <td>${p.score || 0}</td>
+                        <td>${p.rank || '-'}</td>
+                        <td><span class="badge badge-${statusClass}">${statusLabel}</span></td>
+                        <td>${date}</td>
+                        <td>
+                            <div class="action-buttons">
+                                ${p.tx_hash ? `<button class="btn-icon" onclick="viewProof('${p.id}')" title="View Proof"><i class="fas fa-eye"></i></button>` : ''}
+                                ${p.status === 'pending' ? `
+                                    <button class="btn-icon success" onclick="confirmParticipant('${p.id}')" title="Confirm"><i class="fas fa-check"></i></button>
+                                    <button class="btn-icon danger" onclick="rejectParticipant('${p.id}')" title="Reject"><i class="fas fa-times"></i></button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function viewProof(id) {
+            const p = allParticipants.find(x => x.id === id);
+            if (!p) return;
+            
+            document.getElementById('proofContent').innerHTML = `
+                <p><strong>TX Hash:</strong> <code>${p.tx_hash}</code></p>
+                <p><strong>User:</strong> ${p.user_id}</p>
+                <p><strong>Status:</strong> ${p.status}</p>
+                ${p.proof_image ? `<img src="${p.proof_image}" style="max-width: 100%; border-radius: 8px;">` : '<p>No image uploaded</p>'}
+            `;
+            
+            let actions = '';
+            if (p.status === 'pending') {
+                actions = `
+                    <button class="btn btn-success" onclick="confirmParticipant('${id}'); closeProofModal();"><i class="fas fa-check"></i> Confirm</button>
+                    <button class="btn btn-danger" onclick="rejectParticipant('${id}'); closeProofModal();"><i class="fas fa-times"></i> Reject</button>
+                `;
+            }
+            actions += '<button class="btn btn-secondary" onclick="closeProofModal()">Close</button>';
+            document.getElementById('proofActions').innerHTML = actions;
+            
+            document.getElementById('proofModal').classList.add('active');
+        }
+
+        function closeProofModal() {
+            document.getElementById('proofModal').classList.remove('active');
+        }
+
+        async function confirmParticipant(id) {
+            try {
+                await window.supabaseFetch(`contest_participants?id=eq.${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify({ status: 'confirmed' })
+                });
+                alert('Participant confirmed!');
+                await loadParticipants();
+            } catch (e) {
+                console.error('Error confirming:', e);
+                alert('Error: ' + e.message);
+            }
+        }
+
+        async function rejectParticipant(id) {
+            if (!confirm('Reject this participant?')) return;
+            try {
+                await window.supabaseFetch(`contest_participants?id=eq.${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify({ status: 'rejected' })
+                });
+                alert('Participant rejected!');
+                await loadParticipants();
+            } catch (e) {
+                console.error('Error rejecting:', e);
+                alert('Error: ' + e.message);
+            }
+        }
+
+        function openContestModal() {
+            document.getElementById('contestModal').classList.add('active');
+        }
+
+        function closeContestModal() {
+            document.getElementById('contestModal').classList.remove('active');
+        }
+
+        async function createContest() {
+            const title = document.getElementById('contestTitle').value;
+            const description = document.getElementById('contestDescription').value;
+            const entryFee = parseInt(document.getElementById('entryFee').value) || 100;
+            const prizePool = parseInt(document.getElementById('prizePool').value) || 1000;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (!title) {
+                alert('Please enter a title!');
+                return;
+            }
+            
+            try {
+                const contest = {
+                    title,
+                    description,
+                    entry_fee: entryFee,
+                    prize_pool: prizePool,
+                    status: 'active',
+                    start_date: new Date().toISOString(),
+                    end_date: endDate ? new Date(endDate).toISOString() : null
+                };
+                
+                await window.supabaseFetch('contests', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify(contest)
+                });
+                
+                alert('Contest created!');
+                closeContestModal();
+                await loadContest();
+            } catch (e) {
+                console.error('Error creating contest:', e);
+                alert('Error: ' + e.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

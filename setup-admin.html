@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Setup - Nectar Hive Task</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a2e;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #16213e;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+        }
+        h1 { color: #8b5cf6; }
+        .btn {
+            background: #8b5cf6;
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        .btn:hover { background: #7c3aed; }
+        .status { margin-top: 20px; padding: 15px; border-radius: 8px; }
+        .success { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .error { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+        .info { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Admin Setup</h1>
+        <p>This page will create an admin account.</p>
+        
+        <button class="btn" onclick="createAdmin()">Create Admin</button>
+        
+        <div id="status" class="status info" style="display:none;"></div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/features.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            UI.initParticles({ count: 20 });
+            UI.initFadeIn();
+        });
+        
+        async function createAdmin() {
+            const status = document.getElementById('status');
+            status.style.display = 'block';
+            status.className = 'status info';
+            status.innerHTML = '⏳ Creating admin...';
+            
+            try {
+                // First check email
+                const checkResponse = await fetch(
+                    `${SUPABASE_URL}/rest/v1/users?email=eq.kaya57.77@gmail.com&select=id`,
+                    {
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                        }
+                    }
+                );
+                const existingUsers = await checkResponse.json();
+                
+                if (existingUsers && existingUsers.length > 0) {
+                    // User exists, make them admin
+                    const updateResponse = await fetch(
+                        `${SUPABASE_URL}/rest/v1/users?id=eq.${existingUsers[0].id}`,
+                        {
+                            method: 'PATCH',
+                            headers: {
+                                'apikey': SUPABASE_ANON_KEY,
+                                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                                'Content-Type': 'application/json',
+                                'Prefer': 'return=representation'
+                            },
+                            body: JSON.stringify({
+                                is_admin: true,
+                                level: 'expert',
+                                points: 100000,
+                                total_earned: 100000
+                            })
+                        }
+                    );
+                    
+                    if (updateResponse.ok) {
+                        status.className = 'status success';
+                        status.innerHTML = '✅ Admin successfully updated!<br><br><strong>Email:</strong> kaya57.77@gmail.com<br><strong>Password:</strong> Pl111111*';
+                    } else {
+                        throw new Error('Update failed');
+                    }
+                } else {
+                    // Create new user
+                    const referralCode = 'REF' + Math.random().toString(36).substr(2, 8).toUpperCase();
+                    
+                    const createResponse = await fetch(
+                        `${SUPABASE_URL}/rest/v1/users`,
+                        {
+                            method: 'POST',
+                            headers: {
+                                'apikey': SUPABASE_ANON_KEY,
+                                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                                'Content-Type': 'application/json',
+                                'Prefer': 'return=representation'
+                            },
+                            body: JSON.stringify({
+                                email: 'kaya57.77@gmail.com',
+                                password: 'Pl111111*',
+                                name: 'Admin Kaya',
+                                username: 'adminkaya',
+                                wallet: '',
+                                twitter: '',
+                                telegram: '',
+                                points: 100000,
+                                total_earned: 100000,
+                                referral_code: referralCode,
+                                is_admin: true,
+                                level: 'expert',
+                                streak: 0,
+                                referrals: 0,
+                                referral_earnings: 0
+                            })
+                        }
+                    );
+                    
+                    if (createResponse.ok) {
+                        status.className = 'status success';
+                        status.innerHTML = '✅ Admin successfully created!<br><br><strong>Email:</strong> kaya57.77@gmail.com<br><strong>Password:</strong> Pl111111*';
+                    } else {
+                        const errorText = await createResponse.text();
+                        throw new Error(errorText);
+                    }
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.innerHTML = '❌ Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

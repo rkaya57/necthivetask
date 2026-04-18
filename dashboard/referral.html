@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Referral - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="tasks.html" class="sidebar-link"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="completed.html" class="sidebar-link"><i class="fas fa-check-circle"></i> Completed</a>
+            <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+            <a href="deposit.html" class="sidebar-link"><i class="fas fa-wallet"></i> Wallet Setup</a>
+            <a href="staking.html" class="sidebar-link"><i class="fas fa-lock"></i> Lock Center</a>
+            <a href="burn.html" class="sidebar-link"><i class="fas fa-gem"></i> Token Utility</a>
+            <a href="referral.html" class="sidebar-link active"><i class="fas fa-users"></i> Referrals</a>
+            <a href="leaderboard.html" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+            <a href="profile.html" class="sidebar-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+            <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <div class="sidebar-divider"></div>
+            <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <style>
+            .coming-soon-container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 60vh;
+                text-align: center;
+                padding: 40px 20px;
+            }
+            
+            .coming-soon-icon {
+                width: 180px;
+                height: 180px;
+                background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 40px;
+                box-shadow: 0 0 60px rgba(139, 92, 246, 0.4);
+                animation: pulse-glow 2s ease-in-out infinite;
+                position: relative;
+            }
+            
+            .coming-soon-icon::before {
+                content: '';
+                position: absolute;
+                width: 200px;
+                height: 200px;
+                border: 2px dashed var(--accent-purple);
+                border-radius: 50%;
+                animation: rotate 20s linear infinite;
+            }
+            
+            .coming-soon-icon i {
+                font-size: 80px;
+                color: white;
+            }
+            
+            @keyframes pulse-glow {
+                0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(139, 92, 246, 0.4); }
+                50% { transform: scale(1.05); box-shadow: 0 0 80px rgba(139, 92, 246, 0.6); }
+            }
+            
+            @keyframes rotate {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+            
+            .coming-soon-badge {
+                background: linear-gradient(135deg, var(--accent-gold), #fbbf24);
+                color: #1a1a2e;
+                padding: 10px 30px;
+                border-radius: 50px;
+                font-weight: 700;
+                font-size: 14px;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                margin-bottom: 30px;
+                box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+            }
+            
+            .coming-soon-title {
+                font-size: 48px;
+                font-weight: 800;
+                background: linear-gradient(135deg, #fff, var(--accent-purple), var(--accent-cyan));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+                margin-bottom: 20px;
+                text-shadow: 0 0 40px rgba(139, 92, 246, 0.3);
+            }
+            
+            .coming-soon-text {
+                font-size: 20px;
+                color: var(--text-secondary);
+                max-width: 500px;
+                line-height: 1.8;
+                margin-bottom: 40px;
+            }
+            
+            .coming-soon-features {
+                display: flex;
+                gap: 30px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .feature-card {
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 16px;
+                padding: 30px;
+                width: 200px;
+                transition: all 0.3s ease;
+            }
+            
+            .feature-card:hover {
+                transform: translateY(-5px);
+                border-color: var(--accent-purple);
+                box-shadow: 0 10px 40px rgba(139, 92, 246, 0.2);
+            }
+            
+            .feature-card i {
+                font-size: 40px;
+                color: var(--accent-cyan);
+                margin-bottom: 15px;
+            }
+            
+            .feature-card h4 {
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 8px;
+            }
+            
+            .feature-card p {
+                font-size: 13px;
+                color: var(--text-secondary);
+            }
+            
+            .launch-timeline {
+                margin-top: 50px;
+                display: flex;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .timeline-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .timeline-dot {
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: var(--accent-gold);
+            }
+            
+            .timeline-line {
+                width: 60px;
+                height: 2px;
+                background: linear-gradient(90deg, var(--accent-gold), var(--accent-purple));
+            }
+            
+            .timeline-item span {
+                font-size: 12px;
+                color: var(--text-muted);
+            }
+            
+            @media (max-width: 768px) {
+                .coming-soon-title {
+                    font-size: 32px;
+                }
+                .coming-soon-text {
+                    font-size: 16px;
+                }
+                .coming-soon-features {
+                    flex-direction: column;
+                    align-items: center;
+                }
+                .feature-card {
+                    width: 100%;
+                    max-width: 280px;
+                }
+            }
+        </style>
+        
+        <div class="coming-soon-container">
+            <div class="coming-soon-icon">
+                <i class="fas fa-rocket"></i>
+            </div>
+            
+            <div class="coming-soon-badge">
+                <i class="fas fa-clock"></i> &nbsp;Coming Soon
+            </div>
+            
+            <h1 class="coming-soon-title">Referral Program</h1>
+            
+            <p class="coming-soon-text">
+                Invite your friends and earn a bonus of up to <strong style="color: var(--accent-gold);">10%</strong> of every HP they earn! This feature will be available very soon.
+            </p>
+            
+            <div class="coming-soon-features">
+                <div class="feature-card">
+                    <i class="fas fa-share-alt"></i>
+                    <h4>Easy Sharing</h4>
+                    <p>Share your unique referral link</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-gift"></i>
+                    <h4>10% Bonus</h4>
+                    <p>Get a share of your friends' earnings</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fas fa-trophy"></i>
+                    <h4>Special Rewards</h4>
+                    <p>More referrals = more rewards</p>
+                </div>
+            </div>
+            
+            <div class="launch-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <span>Planning</span>
+                </div>
+                <div class="timeline-line"></div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <span>Development</span>
+                </div>
+                <div class="timeline-line"></div>
+                <div class="timeline-item">
+                    <div class="timeline-dot" style="background: var(--accent-purple);"></div>
+                    <span style="color: var(--accent-purple); font-weight: 600;">Testing</span>
+                </div>
+                <div class="timeline-line"></div>
+                <div class="timeline-item">
+                    <div class="timeline-dot" style="background: var(--accent-cyan); opacity: 0.5;"></div>
+                    <span>Launch!</span>
+                </div>
+            </div>
+        </div>
+    </main>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            UI.initParticles({ count: 15 });
+            UI.initFadeIn();
+            
+            await HiveTask.init();
+            
+            const user = HiveTask.currentUser;
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            const avatarEl = document.getElementById('userAvatar');
+            if (avatarEl) {
+                avatarEl.textContent = (user.name || user.username || 'U').charAt(0).toUpperCase();
+            }
+            document.querySelectorAll('[data-user-name]').forEach(el => el.textContent = user.name || user.username || 'User');
+            document.querySelectorAll('[data-user-points]').forEach(el => el.textContent = (parseInt(user.points) || 0).toLocaleString());
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Nectar Hive Task</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-layout {
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 28px;
+            align-items: stretch;
+        }
+
+        .auth-side {
+            padding: 28px;
+            border-radius: 30px;
+            background:
+                radial-gradient(circle at top left, rgba(240,180,77,0.16), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(46,201,195,0.12), transparent 34%),
+                rgba(12, 16, 24, 0.94);
+            border: 1px solid rgba(255,214,139,0.12);
+            box-shadow: 0 28px 70px rgba(0,0,0,0.42);
+        }
+
+        .auth-panel {
+            padding: 32px;
+            border-radius: 30px;
+            background: rgba(13, 18, 27, 0.96);
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: 0 28px 70px rgba(0,0,0,0.42);
+        }
+
+        .auth-mini-grid {
+            display: grid;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .auth-mini-card {
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        @media (max-width: 980px) {
+            .auth-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .wallet-login-help {
+            min-height: 20px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles" class="particle-canvas"></canvas>
+    <div class="auth-page">
+        <div class="container-md auth-layout">
+            <section class="auth-side">
+                <a href="index.html" class="logo" style="font-size: 28px;">
+                    <img src="assets/logo.png" alt="Nectar Hive" class="logo-img">
+                    <span>Nectar <span class="text-gradient">Hive</span></span>
+                </a>
+                <div class="panel-label" style="margin-top: 20px;"><i class="fas fa-lock"></i> Member Access</div>
+                <h1 class="hero-title" style="font-size: clamp(2.2rem, 4vw, 3.4rem); margin-top: 18px;">Sign in and return to your live <span>NECT</span> flow.</h1>
+                <p class="hero-description" style="margin-top: 14px;">Use your email account or your saved Terra Classic wallet. The same account can move from task completion into weekly epoch claims and lock-aware rewards.</p>
+                <div class="auth-mini-grid">
+                    <div class="auth-mini-card">
+                        <div class="metric-kicker">Wallet Rule</div>
+                        <strong>Use the same Terra wallet you saved on your profile.</strong>
+                    </div>
+                    <div class="auth-mini-card">
+                        <div class="metric-kicker">Claim Model</div>
+                        <strong>30% liquid and 70% locked once epochs finalize.</strong>
+                    </div>
+                    <div class="auth-mini-card">
+                        <div class="metric-kicker">Platform</div>
+                        <strong>Built for Terra Classic community quests and sponsor campaigns.</strong>
+                    </div>
+                </div>
+            </section>
+
+            <section class="auth-panel">
+                <div class="text-center mb-6">
+                    <div class="panel-label"><i class="fas fa-user-shield"></i> Secure Sign In</div>
+                    <h2 class="page-title" style="margin-top: 18px;">Welcome back</h2>
+                    <p class="text-secondary">Access your dashboard, reward center, and wallet-linked profile.</p>
+                </div>
+
+                <div class="wallet-login-section mb-6">
+                    <button type="button" class="btn btn-outline btn-block" id="walletLoginBtn">
+                        <i class="fas fa-plug"></i> Connect Wallet to Login
+                    </button>
+                    <p class="text-muted text-sm text-center mt-2 wallet-login-help" id="walletLoginHelp">Use Galaxy Station, Terra Station, or another supported Terra Classic wallet.</p>
+                </div>
+
+                <div class="text-center mb-4">
+                    <span class="text-muted">or sign in with email</span>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="email" placeholder="example@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="password" placeholder="Enter your password" required>
+                    </div>
+                    <div class="flex justify-between items-center mb-6" style="gap: 12px; flex-wrap: wrap;">
+                        <label class="form-checkbox">
+                            <input type="checkbox" id="remember">
+                            <span class="text-secondary">Remember me</span>
+                        </label>
+                        <a href="forgot-password.html" class="text-purple text-sm">Forgot password</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginBtn">
+                        <span class="btn-text">Login</span>
+                        <span class="btn-loader" style="display: none;"><i class="fas fa-spinner fa-spin"></i></span>
+                    </button>
+                </form>
+
+                <div class="text-center mt-6">
+                    <p class="text-secondary">Don't have an account? <a href="register.html" class="text-purple font-semibold">Create one</a></p>
+                </div>
+
+                <div class="text-center mt-5">
+                    <a href="index.html" class="text-secondary"><i class="fas fa-arrow-left"></i> Back to Home</a>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/features.js"></script>
+    <script src="js/terra-wallet-bridge.bundle.js"></script>
+    <script src="js/wallet-connector.js"></script>
+    <script>
+        function withWalletLoginTimeout(promise, ms, message) {
+            let timer = null;
+            const timeout = new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error(message)), ms);
+            });
+
+            return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+        }
+
+        function getMobileWalletHint() {
+            const isMobile = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent || '');
+            if (!isMobile) {
+                return 'Approve the wallet popup. If it does not appear, unlock your wallet extension and try again.';
+            }
+
+            if (window.galaxyStation || window.terra || window.keplr) {
+                return 'Wallet app detected. Approve the request in the wallet window, then return here.';
+            }
+
+            return 'If Terra Station does not open automatically, use the WalletConnect screen button to open Terra Station Mobile.';
+        }
+
+        async function walletLogin() {
+            const btn = document.getElementById('walletLoginBtn');
+            const help = document.getElementById('walletLoginHelp');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+            help.textContent = getMobileWalletHint();
+
+            try {
+                const result = await withWalletLoginTimeout(
+                    walletConnector.connect(),
+                    45000,
+                    'Wallet connection is taking too long. Open your wallet app, approve the request, then try again.'
+                );
+                if (result.address) {
+                    const walletAddress = result.address;
+                    btn.innerHTML = '<i class="fas fa-check"></i> Wallet Found';
+                    help.textContent = 'Wallet found. Checking linked Nectar Hive account...';
+
+                    const users = await withWalletLoginTimeout(
+                        window.supabaseFetch('users?wallet=eq.' + walletAddress + '&select=*', { method: 'GET' }),
+                        20000,
+                        'Wallet connected, but account lookup timed out. Check your connection and try again.'
+                    );
+                    if (users && users.length > 0) {
+                        const user = users[0];
+                        sessionStorage.setItem('currentUser', JSON.stringify(user));
+                        window.location.href = 'dashboard/dashboard.html';
+                        return;
+                    }
+
+                    HiveTask.showToast('error', 'No Account', 'No account is linked to this wallet yet. Please register first.');
+                    help.textContent = 'No account is linked to this wallet yet. Register first or use email login.';
+                }
+            } catch (error) {
+                HiveTask.showToast('error', 'Login Failed', error.message);
+                help.textContent = error.message;
+                if (walletConnector && typeof walletConnector.disconnect === 'function') {
+                    await walletConnector.disconnect().catch(() => {});
+                }
+            }
+
+            btn.innerHTML = '<i class="fas fa-plug"></i> Connect Wallet to Login';
+            btn.disabled = false;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('loginBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const btnLoader = btn.querySelector('.btn-loader');
+
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'inline';
+
+            try {
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const result = await HiveTask.supabaseAuth.signIn(email, password);
+
+                if (result.success) {
+                    const userData = await window.supabaseFetch('users?email=eq.' + encodeURIComponent(email) + '&select=*', { method: 'GET' });
+                    if (userData && userData.length > 0) {
+                        const user = userData[0];
+                        HiveTask.currentUser = user;
+                        HiveTask.isAdmin = user.is_admin;
+                        sessionStorage.setItem('currentUser', JSON.stringify(user));
+                        HiveTask.showToast('success', 'Login Successful', 'Redirecting to your dashboard...');
+                        setTimeout(() => {
+                            if (user.is_admin) {
+                                sessionStorage.setItem('adminLoggedIn', 'true');
+                                window.location.href = 'admin/dashboard.html';
+                            } else {
+                                window.location.href = 'dashboard/dashboard.html';
+                            }
+                        }, 500);
+                        return;
+                    }
+                }
+
+                HiveTask.showToast('error', 'Login Failed', result.message || 'Invalid email or password.');
+            } catch (error) {
+                HiveTask.showToast('error', 'Connection Error', 'Could not complete sign in.');
+            }
+
+            btnText.style.display = 'inline';
+            btnLoader.style.display = 'none';
+            btn.disabled = false;
+        });
+
+        document.getElementById('walletLoginBtn').addEventListener('click', walletLogin);
+
+        document.addEventListener('DOMContentLoaded', function () {
+            UI.initParticles({ count: 18 });
+            UI.initFadeIn();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achievement Badges - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <canvas id="particles" class="particle-canvas"></canvas>
+    <div class="page-wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="tasks.html" class="sidebar-link"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="completed.html" class="sidebar-link"><i class="fas fa-check-circle"></i> Completed</a>
+            <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+            <a href="deposit.html" class="sidebar-link"><i class="fas fa-wallet"></i> Wallet Setup</a>
+            <a href="staking.html" class="sidebar-link"><i class="fas fa-lock"></i> Lock Center</a>
+            <a href="burn.html" class="sidebar-link"><i class="fas fa-gem"></i> Token Utility</a>
+            <a href="referral.html" class="sidebar-link"><i class="fas fa-users"></i> Referrals</a>
+            <a href="leaderboard.html" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+            <a href="badges.html" class="sidebar-link active"><i class="fas fa-medal"></i> Badges</a>
+            <a href="profile.html" class="sidebar-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+            <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <div class="sidebar-divider"></div>
+            <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title"><i class="fas fa-medal text-gold mr-2"></i> Achievement Badges</h1>
+            <p class="page-subtitle">Earn badges by completing your tasks</p>
+        </div>
+
+        <div class="stats-grid mb-6">
+            <div class="stat-card card-glow">
+                <div class="stat-icon gold"><i class="fas fa-medal"></i></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="earnedBadges">0</div>
+                    <div class="stat-label">Earned Badges</div>
+                </div>
+            </div>
+            <div class="stat-card card-glow">
+                <div class="stat-icon purple"><i class="fas fa-lock"></i></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="lockedBadges">0</div>
+                    <div class="stat-label">Locked Badges</div>
+                </div>
+            </div>
+            <div class="stat-card card-glow">
+                <div class="stat-icon cyan"><i class="fas fa-star"></i></div>
+                <div class="stat-info">
+                    <div class="stat-value" id="totalPoints">0</div>
+                    <div class="stat-label">Total Points</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-header mb-6">
+            <h2 class="section-title"><i class="fas fa-fire text-gold mr-2"></i> Task Badges</h2>
+        </div>
+
+        <div class="grid grid-cols-4 gap-6 mb-8" id="taskBadges">
+        </div>
+
+        <div class="section-header mb-6">
+            <h2 class="section-title"><i class="fas fa-trophy text-purple mr-2"></i> Leaderboard Badges</h2>
+        </div>
+
+        <div class="grid grid-cols-4 gap-6 mb-8" id="leaderBadges">
+        </div>
+
+        <div class="section-header mb-6">
+            <h2 class="section-title"><i class="fas fa-gem text-cyan mr-2"></i> Special Badges</h2>
+        </div>
+
+        <div class="grid grid-cols-4 gap-6" id="specialBadges">
+        </div>
+    </main>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/particles.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        const BADGES = {
+            task: [
+                { id: 'first_task', name: 'First Step', desc: 'Complete your first task', icon: 'fa-rocket', color: 'gold', condition: 'tasks_completed >= 1' },
+                { id: 'task_10', name: 'Task Master', desc: 'Complete 10 tasks', icon: 'fa-bolt', color: 'gold', condition: 'tasks_completed >= 10' },
+                { id: 'task_50', name: 'Task King', desc: 'Complete 50 tasks', icon: 'fa-crown', color: 'gold', condition: 'tasks_completed >= 50' },
+                { id: 'task_100', name: 'Legendary', desc: 'Complete 100 tasks', icon: 'fa-star', color: 'legendary', condition: 'tasks_completed >= 100' },
+                { id: 'streak_3', name: 'Fiery', desc: 'Complete tasks 3 days in a row', icon: 'fa-fire', color: 'bronze', condition: 'streak >= 3' },
+                { id: 'streak_7', name: 'Determined', desc: 'Complete tasks 7 days in a row', icon: 'fa-fire-alt', color: 'silver', condition: 'streak >= 7' },
+                { id: 'streak_30', name: 'Unstoppable', desc: 'Complete tasks 30 days in a row', icon: 'fa-fist-raised', color: 'gold', condition: 'streak >= 30' }
+            ],
+            leader: [
+                { id: 'top_10', name: 'Top 10', desc: 'Reach top 10 on leaderboard', icon: 'fa-medal', color: 'bronze', condition: 'rank <= 10' },
+                { id: 'top_5', name: 'Top 5', desc: 'Reach top 5 on leaderboard', icon: 'fa-medal', color: 'silver', condition: 'rank <= 5' },
+                { id: 'top_1', name: 'Champion', desc: 'Be #1 on leaderboard', icon: 'fa-trophy', color: 'gold', condition: 'rank == 1' }
+            ],
+            special: [
+                { id: 'referrer', name: 'Team Leader', desc: 'Invite 5 people', icon: 'fa-users', color: 'purple', condition: 'referrals >= 5' },
+                { id: 'locked_builder', name: 'Locked Builder', desc: 'Earn 5000+ HP and stay active through multiple epochs', icon: 'fa-link', color: 'cyan', condition: 'total_earned >= 5000' },
+                { id: 'premium', name: 'Premium', desc: 'Become a premium member', icon: 'fa-gem', color: 'gold', condition: 'is_premium == true' },
+                { id: 'early', name: 'Early Adopter', desc: 'Be among the first 100 users', icon: 'fa-flag', color: 'legendary', condition: 'created_at < 2025-03-01' }
+            ]
+        };
+
+        async function initBadges() {
+            UI.initParticles({ count: 15 });
+            UI.initFadeIn();
+            
+            await HiveTask.init();
+            
+            const user = HiveTask.currentUser;
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            const avatarEl = document.getElementById('userAvatar');
+            if (avatarEl) {
+                avatarEl.textContent = (user.name || user.username || 'U').charAt(0).toUpperCase();
+            }
+            document.querySelectorAll('[data-user-points]').forEach(el => el.textContent = (user.points || 0).toLocaleString());
+
+            const completedTasks = await HiveTask.getUserSubmissions();
+            const approvedCount = completedTasks.filter(s => s.status === 'approved').length;
+            const rank = await HiveTask.getUserRank(user.id);
+
+            const userStats = {
+                tasks_completed: approvedCount,
+                streak: user.streak || 0,
+                rank: rank || 999,
+                referrals: user.referrals || 0,
+                total_earned: user.total_earned || user.totalEarned || 0,
+                is_premium: user.is_premium || user.isPremium || false,
+                created_at: user.created_at || user.createdAt || ''
+            };
+
+            let earnedCount = 0;
+            let lockedCount = 0;
+
+            function isBadgeEarned(badge) {
+                const cond = badge.condition;
+                if (cond.includes('tasks_completed')) {
+                    const num = parseInt(cond.match(/\d+/)[0]);
+                    return cond.includes('>=') ? userStats.tasks_completed >= num : userStats.tasks_completed >= num;
+                }
+                if (cond.includes('streak')) {
+                    const num = parseInt(cond.match(/\d+/)[0]);
+                    return userStats.streak >= num;
+                }
+                if (cond.includes('rank')) {
+                    const num = parseInt(cond.match(/\d+/)[0]);
+                    return userStats.rank <= num;
+                }
+                if (cond.includes('referrals')) {
+                    const num = parseInt(cond.match(/\d+/)[0]);
+                    return userStats.referrals >= num;
+                }
+                if (cond.includes('total_earned')) {
+                    const num = parseInt(cond.match(/\d+/)[0]);
+                    return userStats.total_earned >= num;
+                }
+                if (cond.includes('is_premium')) {
+                    return userStats.is_premium;
+                }
+                return false;
+            }
+
+            function renderBadge(badge, index) {
+                const earned = isBadgeEarned(badge);
+                if (earned) earnedCount++;
+                else lockedCount++;
+
+                const colorClass = badge.color === 'legendary' ? 'legendary' : badge.color;
+
+                return `
+                    <div class="award-card stagger-item ${!earned ? 'award-locked' : ''}" style="animation-delay: ${index * 0.1}s">
+                        <div class="award-icon ${colorClass}">
+                            <i class="fas ${badge.icon}"></i>
+                        </div>
+                        <h3 class="award-name">${badge.name}</h3>
+                        <p class="award-desc">${badge.desc}</p>
+                        ${!earned ? `
+                            <div class="award-progress">
+                                <div class="award-progress-bar">
+                                    <div class="award-progress-fill" style="width: ${Math.min((approvedCount / 10) * 100, 100)}%"></div>
+                                </div>
+                            </div>
+                        ` : '<div class="award-progress"><span class="badge badge-green mt-2"><i class="fas fa-check"></i> Earned</span></div>'}
+                    </div>
+                `;
+            }
+
+            document.getElementById('taskBadges').innerHTML = BADGES.task.map((b, i) => renderBadge(b, i)).join('');
+            document.getElementById('leaderBadges').innerHTML = BADGES.leader.map((b, i) => renderBadge(b, i)).join('');
+            document.getElementById('specialBadges').innerHTML = BADGES.special.map((b, i) => renderBadge(b, i)).join('');
+
+            document.getElementById('earnedBadges').textContent = earnedCount;
+            document.getElementById('lockedBadges').textContent = lockedCount;
+            document.getElementById('totalPoints').textContent = (user.points || 0).toLocaleString();
+
+            animateCounter(document.getElementById('earnedBadges'), earnedCount);
+            animateCounter(document.getElementById('lockedBadges'), lockedCount);
+        }
+
+        document.addEventListener('DOMContentLoaded', initBadges);
+    </script>
+</body>
+</html>

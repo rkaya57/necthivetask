@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="nectGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#F59E0B"/>
+      <stop offset="50%" style="stop-color:#D97706"/>
+      <stop offset="100%" style="stop-color:#92400E"/>
+    </linearGradient>
+    <linearGradient id="honeyGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FCD34D"/>
+      <stop offset="100%" style="stop-color:#F59E0B"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="240" fill="url(#nectGradient)"/>
+  
+  <!-- Honeycomb pattern -->
+  <g opacity="0.3">
+    <polygon points="256,80 300,140 300,200 256,240 212,200 212,140" fill="none" stroke="#FEF3C7" stroke-width="3"/>
+    <polygon points="340,150 384,210 384,270 340,310 296,270 296,210" fill="none" stroke="#FEF3C7" stroke-width="3"/>
+    <polygon points="172,150 216,210 216,270 172,310 128,270 128,210" fill="none" stroke="#FEF3C7" stroke-width="3"/>
+    <polygon points="256,280 300,340 300,400 256,440 212,400 212,340" fill="none" stroke="#FEF3C7" stroke-width="3"/>
+  </g>
+  
+  <!-- Nectar drop -->
+  <path d="M256 120 C220 180 200 240 200 290 C200 350 225 390 256 390 C287 390 312 350 312 290 C312 240 292 180 256 120" fill="url(#honeyGradient)"/>
+  
+  <!-- Highlight on drop -->
+  <ellipse cx="240" cy="260" rx="25" ry="40" fill="#FEF3C7" opacity="0.4"/>
+  
+  <!-- Small hexagon accent -->
+  <polygon points="380,100 400,115 400,145 380,160 360,145 360,115" fill="#FCD34D" opacity="0.6"/>
+  <polygon points="120,380 140,395 140,425 120,440 100,425 100,395" fill="#FCD34D" opacity="0.6"/>
+</svg>

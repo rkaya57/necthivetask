@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="tasks.html" class="sidebar-link active"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="completed.html" class="sidebar-link"><i class="fas fa-check-circle"></i> Completed</a>
+            <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+            <a href="deposit.html" class="sidebar-link"><i class="fas fa-wallet"></i> Wallet Setup</a>
+            <a href="staking.html" class="sidebar-link"><i class="fas fa-lock"></i> Lock Center</a>
+            <a href="burn.html" class="sidebar-link"><i class="fas fa-gem"></i> Token Utility</a>
+            <a href="referral.html" class="sidebar-link"><i class="fas fa-users"></i> Referrals</a>
+            <a href="leaderboard.html" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+            <a href="profile.html" class="sidebar-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+            <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <div class="sidebar-divider"></div>
+            <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">Tasks</h1>
+            <p class="page-subtitle">Choose tasks to complete</p>
+        </div>
+
+        <div class="search-box">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="taskSearch" placeholder="Search tasks..." oninput="searchTasks(this.value)">
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all" onclick="filterTasks('all')">All</button>
+            <button class="filter-btn" data-filter="twitter" onclick="filterTasks('twitter')"><i class="fab fa-x-twitter"></i> X</button>
+            <button class="filter-btn" data-filter="telegram" onclick="filterTasks('telegram')"><i class="fab fa-telegram"></i> Telegram</button>
+            <button class="filter-btn" data-filter="discord" onclick="filterTasks('discord')"><i class="fab fa-discord"></i> Discord</button>
+            <button class="filter-btn" data-filter="youtube" onclick="filterTasks('youtube')"><i class="fab fa-youtube"></i> YouTube</button>
+            <button class="filter-btn" data-filter="website" onclick="filterTasks('website')"><i class="fas fa-globe"></i> Website</button>
+            <select class="sort-select" onchange="sortTasks(this.value)" style="margin-left: auto;">
+                <option value="">Sort</option>
+                <option value="points-desc">Reward (High → Low)</option>
+                <option value="points-asc">Reward (Low → High)</option>
+            </select>
+        </div>
+
+        <div id="tasksGrid" class="grid grid-cols-2 gap-6">
+            <div class="skeleton-container skeleton-grid-2" id="tasksSkeleton">
+                <div class="skeleton-task-card">
+                    <div class="skeleton-task-header">
+                        <div class="skeleton skeleton-avatar"></div>
+                        <div class="skeleton skeleton-badge"></div>
+                    </div>
+                    <div class="skeleton-task-body">
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-text medium"></div>
+                    </div>
+                    <div class="skeleton-task-footer">
+                        <div class="skeleton skeleton-text short"></div>
+                        <div class="skeleton skeleton-btn"></div>
+                    </div>
+                </div>
+                <div class="skeleton-task-card">
+                    <div class="skeleton-task-header">
+                        <div class="skeleton skeleton-avatar"></div>
+                        <div class="skeleton skeleton-badge"></div>
+                    </div>
+                    <div class="skeleton-task-body">
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-text medium"></div>
+                    </div>
+                    <div class="skeleton-task-footer">
+                        <div class="skeleton skeleton-text short"></div>
+                        <div class="skeleton skeleton-btn"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTaskTitle">Task Details</h3>
+                <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" id="modalCompleteBtn">I Completed It</button>
+            </div>
+        </div>
+    </div>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item active"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/features.js"></script>
+    <script>
+        let currentFilter = 'all';
+        let currentTaskId = null;
+        let userSubmissions = [];
+
+        function getPlatformIcon(platform) {
+            const icons = {
+                twitter: { family: 'fab', icon: 'fa-x-twitter' },
+                telegram: { family: 'fab', icon: 'fa-telegram' },
+                discord: { family: 'fab', icon: 'fa-discord' },
+                youtube: { family: 'fab', icon: 'fa-youtube' },
+                website: { family: 'fas', icon: 'fa-globe' }
+            };
+            const resolved = icons[platform] || { family: 'fas', icon: 'fa-tasks' };
+            return `<i class="${resolved.family} ${resolved.icon}"></i>`;
+        }
+
+        function getPlatformName(platform) {
+            const names = { twitter: 'X (Twitter)', telegram: 'Telegram', discord: 'Discord', youtube: 'YouTube', website: 'Website' };
+            return names[platform] || platform;
+        }
+
+        function getTaskStatus(taskId) {
+            const sub = userSubmissions.find(s => s.task_id === taskId);
+            if (!sub) return null;
+            return sub.status;
+        }
+
+        async function initTasks() {
+            UI.initParticles({ count: 15 });
+            UI.initFadeIn();
+            
+            await HiveTask.init();
+            
+            const user = HiveTask.currentUser;
+            if (!user) { window.location.href = '../login.html'; return; }
+            
+            const avatarEl = document.getElementById('userAvatar');
+            if (avatarEl) avatarEl.textContent = (user.name || user.username || 'U').charAt(0).toUpperCase();
+            document.querySelectorAll('[data-user-name]').forEach(el => el.textContent = user.name || user.username);
+            document.querySelectorAll('[data-user-points]').forEach(el => el.textContent = (user.points || 0).toLocaleString());
+            
+            userSubmissions = await HiveTask.getUserSubmissions();
+            await loadTasks();
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.dataset.filter;
+                    await loadTasks();
+                });
+            });
+        }
+
+        async function loadTasks() {
+            const grid = document.getElementById('tasksGrid');
+            grid.innerHTML = `
+                <div class="skeleton-container skeleton-grid-2" id="tasksSkeleton">
+                    ${Array(4).fill().map(() => `
+                        <div class="skeleton-task-card">
+                            <div class="skeleton-task-header">
+                                <div class="skeleton skeleton-avatar"></div>
+                                <div class="skeleton skeleton-badge"></div>
+                            </div>
+                            <div class="skeleton-task-body">
+                                <div class="skeleton skeleton-text"></div>
+                                <div class="skeleton skeleton-text medium"></div>
+                            </div>
+                            <div class="skeleton-task-footer">
+                                <div class="skeleton skeleton-text short"></div>
+                                <div class="skeleton skeleton-btn"></div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            let tasks = [];
+            try {
+                console.log('Loading tasks...');
+                tasks = await HiveTask.getActiveTasks();
+                console.log('Tasks loaded:', tasks);
+            } catch (e) {
+                console.error('Error loading tasks:', e);
+                grid.innerHTML = '<div class="col-span-2 empty-state"><i class="fas fa-exclamation-triangle text-red" style="font-size: 64px;"></i><h3 class="empty-state-title mt-4">Error Loading Tasks</h3><p class="empty-state-description">Please check console for details.</p></div>';
+                return;
+            }
+            
+            if (!tasks || tasks.length === 0) {
+                grid.innerHTML = '<div class="col-span-2 empty-state"><i class="fas fa-inbox text-muted" style="font-size: 64px;"></i><h3 class="empty-state-title mt-4">No Tasks Available</h3><p class="empty-state-description">Check back later for new tasks.</p></div>';
+                return;
+            }
+            
+            const filtered = currentFilter === 'all' ? tasks : tasks.filter(t => t.category === currentFilter);
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="col-span-2 empty-state"><i class="fas fa-check-circle text-green" style="font-size: 64px;"></i><h3 class="empty-state-title mt-4">All Tasks Completed!</h3><p class="empty-state-description">You have completed all tasks. Wait for new tasks.</p></div>';
+                return;
+            }
+            
+            grid.innerHTML = filtered.map(task => {
+                const status = getTaskStatus(task.id);
+                const isPending = status === 'pending';
+                const isCompleted = status === 'approved';
+                const isRejected = status === 'rejected';
+                
+                let statusBadge = '';
+                if (isPending) {
+                    statusBadge = '<span class="pending-badge"><i class="fas fa-clock"></i> Pending Approval</span>';
+                } else if (isCompleted) {
+                    statusBadge = '<span class="completed-badge"><i class="fas fa-check"></i> Completed</span>';
+                } else if (isRejected) {
+                    statusBadge = '<span class="rejected-badge"><i class="fas fa-times"></i> Rejected - Try Again</span>';
+                }
+                
+                return `
+                <div class="task-card ${isPending || isCompleted ? 'task-submitted' : ''}" data-platform="${task.category}">
+                    <div class="task-header">
+                        <div class="task-platform">
+                            <div class="task-platform-icon ${task.category}">${getPlatformIcon(task.category)}</div>
+                            <span>${getPlatformName(task.category)}</span>
+                        </div>
+                        <div class="flex gap-2">
+                            ${statusBadge}
+                            ${task.is_premium ? '<span class="premium-badge"><i class="fas fa-crown"></i> Premium</span>' : ''}
+                        </div>
+                    </div>
+                    <h3 class="task-title">${task.title}</h3>
+                    <p class="task-description">${task.description}</p>
+                    <div class="task-meta">
+                        <div class="task-meta-item"><i class="fas fa-coins"></i> ${task.points} Points</div>
+                        ${task.proof_required ? '<div class="task-meta-item"><i class="fas fa-camera"></i> Proof required</div>' : ''}
+                        <div class="task-meta-item"><i class="fas fa-chart-bar"></i> ${task.completions || 0}+ completed</div>
+                    </div>
+                    <div class="task-footer">
+                        <div class="task-reward">
+                            <span class="task-reward-value">${task.points}</span>
+                            <span class="task-reward-label">Hive Points</span>
+                        </div>
+                        <div class="task-actions">
+                            ${task.link ? `<a href="${task.link}" target="_blank" class="btn btn-outline btn-sm"><i class="fas fa-external-link-alt"></i> Go</a>` : ''}
+                            <button class="btn ${isPending || isCompleted ? 'btn-secondary' : 'btn-primary'} btn-sm" onclick="openTaskModal('${task.id}')" ${isCompleted ? 'disabled' : ''}>
+                                ${isPending ? '<i class="fas fa-clock"></i> Pending' : isCompleted ? '<i class="fas fa-check"></i> Done' : 'Details'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        async function openTaskModal(taskId) {
+            const task = await HiveTask.getTaskById(taskId);
+            if (!task) return;
+            
+            const status = getTaskStatus(taskId);
+            const isRejected = status === 'rejected';
+            
+            currentTaskId = taskId;
+            document.getElementById('modalTaskTitle').textContent = task.title;
+            document.getElementById('modalBody').innerHTML = `
+                <p class="mb-4">${task.description}</p>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="stat-card" style="padding: 16px;">
+                        <div class="text-muted text-sm">Reward</div>
+                        <div class="text-gold font-bold text-xl">${task.points} HP</div>
+                    </div>
+                    <div class="stat-card" style="padding: 16px;">
+                        <div class="text-muted text-sm">Platform</div>
+                        <div class="font-bold">${getPlatformName(task.category)}</div>
+                    </div>
+                </div>
+                ${task.proof_required || isRejected ? `
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-link"></i> Proof Link</label>
+                        <input type="url" class="form-input" id="proofLink" placeholder="e.g.: https://twitter.com/...">
+                        <small class="form-hint">Link showing you completed the task</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-comment"></i> Description</label>
+                        <textarea class="form-input" id="proofText" rows="3" placeholder="Explain how you completed the task..."></textarea>
+                        <small class="form-hint">Write a brief description</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><i class="fas fa-image"></i> Proof Image (Optional)</label>
+                        <input type="file" class="form-input" id="proofImage" accept="image/*">
+                        <small class="form-hint">Upload a screenshot as proof (max 5MB)</small>
+                    </div>
+                ` : ''}
+                <p class="text-muted text-sm"><i class="fas fa-info-circle"></i> After completing the task, click "I Completed It". Your points will be added after admin approval.</p>
+            `;
+            
+            if (isRejected) {
+                document.getElementById('modalBody').innerHTML += `
+                    <div class="alert alert-warning mt-4">
+                        <i class="fas fa-exclamation-triangle"></i> This task was previously rejected. Please try again.
+                    </div>
+                `;
+            }
+            
+            document.getElementById('taskModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('taskModal').classList.remove('active');
+            currentTaskId = null;
+        }
+
+        document.getElementById('modalCompleteBtn').addEventListener('click', async function() {
+            if (!currentTaskId) return;
+            
+            const proofLink = document.getElementById('proofLink');
+            const proofText = document.getElementById('proofText');
+            const proofImage = document.getElementById('proofImage');
+            
+            const link = proofLink ? proofLink.value : null;
+            const text = proofText ? proofText.value : null;
+            const image = proofImage ? proofImage.files[0] : null;
+            
+            if (image && image.size > 5 * 1024 * 1024) {
+                HiveTask.showToast('error', 'Error', 'Image must be less than 5MB!');
+                return;
+            }
+            
+            if ((!link || link.trim() === '') && (!text || text.trim() === '') && !image) {
+                HiveTask.showToast('error', 'Error', 'Please provide at least a link, description, or image!');
+                return;
+            }
+            
+            // Show loading
+            const btn = document.getElementById('modalCompleteBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+            btn.disabled = true;
+            
+            const result = await HiveTask.submitTaskWithProof(currentTaskId, text, link, image);
+            
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            
+            if (result.success) {
+                HiveTask.showToast('success', 'Success!', result.message);
+                closeModal();
+                userSubmissions = await HiveTask.getUserSubmissions();
+                await loadTasks();
+                const user = HiveTask.currentUser;
+                document.querySelectorAll('[data-user-points]').forEach(el => el.textContent = (user.points || 0).toLocaleString());
+            } else {
+                HiveTask.showToast('error', 'Error', result.message);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', initTasks);
+        
+        // Search, Filter, Sort Functions
+        let taskFilter = 'all';
+        let taskSearchQuery = '';
+        
+        function searchTasks(query) {
+            taskSearchQuery = query.toLowerCase();
+            const cards = document.querySelectorAll('.task-card');
+            cards.forEach(card => {
+                const title = card.querySelector('.task-title')?.textContent.toLowerCase() || '';
+                const desc = card.querySelector('.task-description')?.textContent.toLowerCase() || '';
+                const match = title.includes(taskSearchQuery) || desc.includes(taskSearchQuery);
+                card.style.display = (match && (taskFilter === 'all' || card.dataset.platform === taskFilter)) ? '' : 'none';
+            });
+        }
+        
+        function filterTasks(filter) {
+            taskFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === filter);
+            });
+            searchTasks(taskSearchQuery);
+        }
+        
+        function sortTasks(sortBy) {
+            const grid = document.getElementById('tasksGrid');
+            const cards = Array.from(grid.querySelectorAll('.task-card'));
+            
+            cards.sort((a, b) => {
+                const pointsA = parseInt(a.querySelector('.task-reward-value')?.textContent || 0);
+                const pointsB = parseInt(b.querySelector('.task-reward-value')?.textContent || 0);
+                return sortBy === 'points-desc' ? pointsB - pointsA : pointsA - pointsB;
+            });
+            
+            cards.forEach(card => grid.appendChild(card));
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <style>
+        .task-entry,
+        .notice-entry,
+        .leader-entry,
+        .claim-entry-lite {
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .task-entry:hover,
+        .notice-entry:hover,
+        .leader-entry:hover,
+        .claim-entry-lite:hover {
+            border-color: rgba(255,214,139,0.12);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles" class="particle-canvas"></canvas>
+    <div class="page-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-menu">
+                <a href="dashboard.html" class="sidebar-link active"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="tasks.html" class="sidebar-link"><i class="fas fa-tasks"></i> Tasks</a>
+                <a href="completed.html" class="sidebar-link"><i class="fas fa-check-circle"></i> Completed</a>
+                <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+                <a href="deposit.html" class="sidebar-link"><i class="fas fa-wallet"></i> Wallet Setup</a>
+                <a href="staking.html" class="sidebar-link"><i class="fas fa-lock"></i> Lock Center</a>
+                <a href="burn.html" class="sidebar-link"><i class="fas fa-gem"></i> Token Utility</a>
+                <a href="referral.html" class="sidebar-link"><i class="fas fa-users"></i> Referrals</a>
+                <a href="leaderboard.html" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+                <a href="profile.html" class="sidebar-link"><i class="fas fa-user"></i> Profile</a>
+                <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+                <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+                <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-section-title">Account</div>
+                <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <section class="panel-hero mb-6">
+                <div class="panel-label"><i class="fas fa-sparkles"></i> Mission Control</div>
+                <div class="dashboard-shell-grid" style="margin-top: 22px; align-items: center;">
+                    <div>
+                        <h1 class="page-title" style="margin-bottom: 10px;">Welcome back, <span id="welcomeName" class="text-gradient">Member</span>.</h1>
+                        <p class="page-subtitle" style="max-width: 58ch;">This is your main command center for HP progress, weekly NECT claims, and the next best actions to keep your Terra Classic account moving.</p>
+                        <div class="pill-row" style="margin-top: 20px;">
+                            <span class="status-pill"><i class="fas fa-fire"></i> <span id="userStreak">0</span> day streak</span>
+                            <span class="status-pill"><i class="fas fa-wallet"></i> wallet-linked rewards</span>
+                            <span class="status-pill"><i class="fas fa-calendar-week"></i> weekly epoch cadence</span>
+                        </div>
+                    </div>
+                    <div class="identity-card">
+                        <div class="identity-avatar" id="userAvatar"><i class="fas fa-cube"></i></div>
+                        <div>
+                            <div class="metric-kicker">Current Focus</div>
+                            <h3 style="margin-bottom: 8px;">Stay active, close tasks, and watch the next epoch finalize.</h3>
+                            <p class="text-secondary mb-0">The dashboard now keeps your stats, claims, and wallet alignment in one place instead of splitting them across old payout flows.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="status-rail mb-6">
+                <div class="status-chip">
+                    <div class="metric-kicker">Chain</div>
+                    <strong>Terra Classic Mainnet</strong>
+                    <p class="text-secondary mb-0" style="margin-top: 8px;">Contracts and claims are running on Columbus-5.</p>
+                </div>
+                <div class="status-chip">
+                    <div class="metric-kicker">Current Epoch</div>
+                    <strong id="networkEpochStatus">Checking</strong>
+                    <p class="text-secondary mb-0" id="networkEpochHint" style="margin-top: 8px;">Pulling the latest epoch state.</p>
+                </div>
+                <div class="status-chip">
+                    <div class="metric-kicker">Claim Stack</div>
+                    <strong>Claim API Online</strong>
+                    <p class="text-secondary mb-0" style="margin-top: 8px;">Wallet-signed claim payloads are available from the rewards center.</p>
+                </div>
+                <div class="status-chip">
+                    <div class="metric-kicker">Locker</div>
+                    <strong>Staker Path Active</strong>
+                    <p class="text-secondary mb-0" style="margin-top: 8px;">Manual locks and claim-routed locks share the same live contract.</p>
+                </div>
+            </section>
+
+            <section class="metric-grid-4 mb-6">
+                <div class="dashboard-highlight">
+                    <div class="label">HP Balance</div>
+                    <div class="value" id="totalPoints">0</div>
+                    <div class="metric-hint">Current working score across quests</div>
+                </div>
+                <div class="dashboard-highlight">
+                    <div class="label">Completed</div>
+                    <div class="value" id="completedCount">0</div>
+                    <div class="metric-hint">Approved submissions on record</div>
+                </div>
+                <div class="dashboard-highlight">
+                    <div class="label">Pending</div>
+                    <div class="value" id="pendingCount">0</div>
+                    <div class="metric-hint">Entries waiting for review</div>
+                </div>
+                <div class="dashboard-highlight">
+                    <div class="label">NECT Claimable</div>
+                    <div class="value text-gold" id="claimableNectStat">0</div>
+                    <div class="metric-hint">Current live total from the claim API</div>
+                </div>
+            </section>
+
+            <div class="dashboard-shell-grid mb-6">
+                <section class="card">
+                    <div class="flex justify-between items-center mb-4" style="gap: 16px; flex-wrap: wrap;">
+                        <div>
+                            <h3><i class="fas fa-bolt text-purple mr-2"></i> Active Tasks</h3>
+                            <p class="text-muted text-sm">The fastest ways to build HP before the next epoch closes.</p>
+                        </div>
+                        <a href="tasks.html" class="btn btn-sm btn-outline">View All</a>
+                    </div>
+                    <div id="activeTasksList" class="stack-list"></div>
+                </section>
+
+                <section class="card">
+                    <h3 class="mb-4"><i class="fas fa-chart-simple text-cyan mr-2"></i> Progress Snapshot</h3>
+                    <div class="stack-list">
+                        <div class="info-strip"><span>Total HP Earned</span><strong id="totalEarned">0</strong></div>
+                        <div class="info-strip"><span>Referral HP</span><strong id="refEarnings">0</strong></div>
+                        <div class="info-strip"><span>Leaderboard Rank</span><strong id="userRank">#-</strong></div>
+                        <div class="info-strip"><span>Level</span><strong id="userLevel">Bronze</strong></div>
+                    </div>
+                    <div class="level-progress-bar mt-4">
+                        <div class="level-progress-fill" id="levelProgressFill" style="width: 0%"></div>
+                    </div>
+                    <p class="text-sm text-muted mt-3" id="nextLevelInfo">500 HP to next level</p>
+                </section>
+            </div>
+
+            <section class="card mb-6">
+                <div class="flex justify-between items-center mb-4" style="gap: 16px; flex-wrap: wrap;">
+                    <div>
+                        <h3><i class="fas fa-gem text-gold mr-2"></i> NECT Claim Snapshot</h3>
+                        <p class="text-sm text-muted mt-1">A lighter view of the live rewards surface, available right from the dashboard.</p>
+                    </div>
+                    <span class="badge badge-purple" id="nectClaimStatusBadge">Checking</span>
+                </div>
+
+                <div class="metric-grid-3 mb-4">
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Claimable Epochs</div>
+                        <div class="metric-value" id="nectClaimEpochCount">0</div>
+                        <div class="metric-hint">Current epochs ready for user signature</div>
+                    </div>
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Liquid NECT</div>
+                        <div class="metric-value text-cyan" id="nectClaimLiquidAmount">0</div>
+                        <div class="metric-hint">Immediate wallet delivery after claim</div>
+                    </div>
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Locked NECT</div>
+                        <div class="metric-value text-gold" id="nectClaimLockedAmount">0</div>
+                        <div class="metric-hint">Routed automatically into the locker</div>
+                    </div>
+                </div>
+
+                <div id="nectClaimList" class="stack-list"></div>
+
+                <div class="action-row mt-4">
+                    <button class="btn btn-outline" id="nectConnectWalletBtn"><i class="fas fa-plug"></i> Connect Wallet</button>
+                    <button class="btn btn-primary" id="nectClaimBtn" disabled><i class="fas fa-hand-holding-heart"></i> Claim NECT</button>
+                    <button class="btn btn-outline" id="nectRefreshClaimBtn"><i class="fas fa-rotate-right"></i> Refresh</button>
+                </div>
+
+                <p class="text-sm text-muted mt-3" id="nectClaimHelp">Claims are prepared by the backend but signed only by your own wallet.</p>
+            </section>
+
+            <div class="surface-grid-2">
+                <section class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3><i class="fas fa-bell text-cyan mr-2"></i> Recent Notifications</h3>
+                        <a href="notifications.html" class="btn btn-sm btn-outline">View All</a>
+                    </div>
+                    <div id="notificationsList" class="stack-list"></div>
+                </section>
+                <section class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3><i class="fas fa-trophy text-gold mr-2"></i> Leaderboard Position</h3>
+                        <a href="leaderboard.html" class="btn btn-sm btn-outline">View</a>
+                    </div>
+                    <div id="miniLeaderboard" class="stack-list"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item active"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/particles.js"></script>
+    <script src="../js/terra-wallet-bridge.bundle.js"></script>
+    <script src="../js/wallet-connector.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/features.js"></script>
+    <script>
+        let latestNectClaimState = null;
+
+        function formatNectAmount(rawAmount) {
+            const amount = Number(rawAmount || 0) / 1000000;
+            if (!Number.isFinite(amount)) return '0';
+            return amount.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        }
+
+        function setClaimStatusBadge(text, type) {
+            const badge = document.getElementById('nectClaimStatusBadge');
+            if (!badge) return;
+            badge.className = `badge badge-${type || 'purple'}`;
+            badge.textContent = text;
+        }
+
+        function renderTaskList(tasks) {
+            const el = document.getElementById('activeTasksList');
+            if (!tasks || !tasks.length) {
+                el.innerHTML = '<div class="empty-state" style="padding: 24px 18px;"><div class="empty-state-title">No active tasks right now</div><p class="empty-state-description">New quests will appear here when they are published.</p></div>';
+                return;
+            }
+
+            el.innerHTML = tasks.slice(0, 4).map((task) => `
+                <div class="task-entry">
+                    <div class="flex justify-between items-center" style="gap: 16px; flex-wrap: wrap;">
+                        <div>
+                            <strong>${task.title || 'Untitled task'}</strong>
+                            <p class="text-secondary mb-0">${task.description || 'Complete this task to earn HP.'}</p>
+                        </div>
+                        <div class="badge badge-gold">${Number(task.reward || task.points || 0).toLocaleString()} HP</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderNotifications(items) {
+            const el = document.getElementById('notificationsList');
+            if (!items || !items.length) {
+                el.innerHTML = '<div class="empty-state" style="padding: 24px 18px;"><div class="empty-state-title">No notifications yet</div><p class="empty-state-description">Important platform updates will show up here.</p></div>';
+                return;
+            }
+
+            el.innerHTML = items.slice(0, 4).map((item) => `
+                <div class="notice-entry">
+                    <strong>${item.title || 'Notification'}</strong>
+                    <p class="text-secondary mb-0">${item.message || ''}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderMiniLeaderboard(items) {
+            const el = document.getElementById('miniLeaderboard');
+            if (!items || !items.length) {
+                el.innerHTML = '<div class="empty-state" style="padding: 24px 18px;"><div class="empty-state-title">Leaderboard unavailable</div><p class="empty-state-description">Try again after more activity is recorded.</p></div>';
+                return;
+            }
+
+            el.innerHTML = items.slice(0, 5).map((item, index) => `
+                <div class="leader-entry">
+                    <div class="flex justify-between items-center" style="gap: 12px;">
+                        <strong>#${index + 1} ${item.username || item.name || 'Member'}</strong>
+                        <span class="badge badge-purple">${Number(item.points || 0).toLocaleString()} HP</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderNetworkEpochs(epochs) {
+            if (!epochs || !epochs.length) {
+                document.getElementById('networkEpochStatus').textContent = 'No live epoch';
+                document.getElementById('networkEpochHint').textContent = 'Create or open an epoch to show live status here.';
+                return;
+            }
+
+            const current = epochs[0];
+            const budget = Number(current.nect_budget_total || 0) / 1000000;
+            document.getElementById('networkEpochStatus').textContent = `Epoch #${current.epoch_number} ${String(current.status || '').toUpperCase()}`;
+            document.getElementById('networkEpochHint').textContent = `${budget.toLocaleString(undefined, { maximumFractionDigits: 2 })} NECT budget • ends ${new Date(current.ends_at).toLocaleDateString()}`;
+        }
+
+        function renderNectClaimState(state) {
+            const listEl = document.getElementById('nectClaimList');
+            const claimBtn = document.getElementById('nectClaimBtn');
+            const helpEl = document.getElementById('nectClaimHelp');
+            const claimableTotal = state?.summary?.totalNectAmount || 0;
+
+            document.getElementById('nectClaimEpochCount').textContent = String(state?.claimableCount || 0);
+            document.getElementById('nectClaimLiquidAmount').textContent = formatNectAmount(state?.summary?.liquidNectAmount);
+            document.getElementById('nectClaimLockedAmount').textContent = formatNectAmount(state?.summary?.lockedNectAmount);
+            document.getElementById('claimableNectStat').textContent = formatNectAmount(claimableTotal);
+
+            if (!state || !state.ok) {
+                listEl.innerHTML = `
+                    <div class="empty-state" style="padding: 28px 18px;">
+                        <div class="empty-state-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                        <h3 class="empty-state-title">Claim data unavailable</h3>
+                        <p class="empty-state-description">${state?.error || 'Claim API did not return a valid response.'}</p>
+                    </div>
+                `;
+                claimBtn.disabled = true;
+                setClaimStatusBadge('Unavailable', 'red');
+                helpEl.textContent = 'Make sure your saved profile wallet matches the wallet you connect for claim.';
+                return;
+            }
+
+            if (!state.claimableCount) {
+                listEl.innerHTML = `
+                    <div class="empty-state" style="padding: 28px 18px;">
+                        <div class="empty-state-icon"><i class="fas fa-box-open"></i></div>
+                        <h3 class="empty-state-title">No claimable NECT yet</h3>
+                        <p class="empty-state-description">New allocations will appear here once the next epoch finalizes.</p>
+                    </div>
+                `;
+                claimBtn.disabled = true;
+                setClaimStatusBadge('No Claim', 'cyan');
+                helpEl.textContent = `Wallet: ${state?.profile?.walletAddress || '-'}`;
+                return;
+            }
+
+            listEl.innerHTML = state.claimableEpochs.map((item) => `
+                <div class="claim-entry-lite">
+                    <div class="flex justify-between items-center" style="gap: 16px; flex-wrap: wrap;">
+                        <div>
+                            <div class="font-semibold">Epoch #${item.epochNumber}</div>
+                            <div class="text-sm text-muted mt-1">Liquid ${formatNectAmount(item.liquidNectAmount)} ${window.NECT_TOKEN_SYMBOL} and locked ${formatNectAmount(item.lockedNectAmount)} ${window.NECT_TOKEN_SYMBOL}</div>
+                        </div>
+                        <div class="badge badge-gold">${formatNectAmount(item.totalNectAmount)} ${window.NECT_TOKEN_SYMBOL}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            claimBtn.disabled = !state.execute?.executeMsg;
+            setClaimStatusBadge('Claimable', 'green');
+            helpEl.textContent = `Wallet: ${state?.profile?.walletAddress || '-'} • Claim is signed by your own wallet.`;
+        }
+
+        async function loadNectClaimState() {
+            latestNectClaimState = null;
+            setClaimStatusBadge('Checking', 'purple');
+            document.getElementById('nectClaimList').innerHTML = '<div class="claim-entry-lite"><div class="text-muted">Loading live claim state...</div></div>';
+            const state = await HiveTask.fetchNectClaimState();
+            latestNectClaimState = state;
+            renderNectClaimState(state);
+        }
+
+        async function connectClaimWallet() {
+            const button = document.getElementById('nectConnectWalletBtn');
+            const originalHtml = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+
+            try {
+                const expectedAddress = HiveTask.getCurrentWalletAddress();
+                const connectedAddress = await HiveTask.ensureWalletConnected(expectedAddress);
+                button.innerHTML = `<i class="fas fa-check"></i> ${walletConnector.formatAddress(connectedAddress)}`;
+                HiveTask.showToast('success', 'Wallet Connected', 'NECT claim wallet is ready.');
+            } catch (error) {
+                HiveTask.showToast('error', 'Wallet Error', error.message);
+                button.innerHTML = originalHtml;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function handleNectClaim() {
+            const button = document.getElementById('nectClaimBtn');
+            const originalHtml = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Claiming...';
+
+            try {
+                if (!latestNectClaimState) {
+                    await loadNectClaimState();
+                }
+                const result = await HiveTask.executeNectClaim(latestNectClaimState);
+                setClaimStatusBadge('Pending Sync', 'gold');
+                document.getElementById('nectClaimHelp').textContent = result.txHash
+                    ? `Claim tx submitted: ${result.txHash}`
+                    : 'Claim tx submitted. Waiting for backend sync.';
+                HiveTask.showToast('success', 'NECT Claim Sent', result.txHash || 'Transaction submitted from wallet.');
+            } catch (error) {
+                HiveTask.showToast('error', 'Claim Failed', error.message);
+                button.disabled = false;
+            } finally {
+                button.innerHTML = originalHtml;
+            }
+        }
+
+        async function initDashboard() {
+            await HiveTask.init();
+            const user = HiveTask.currentUser;
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            const avatarEl = document.getElementById('userAvatar');
+            const avatarMap = {
+                hex: '<i class="fas fa-cube"></i>',
+                drop: '<i class="fas fa-droplet"></i>',
+                spark: '<i class="fas fa-star"></i>',
+                vault: '<i class="fas fa-shield-halved"></i>'
+            };
+            avatarEl.innerHTML = avatarMap[user.avatar] || `<span>${(user.username || user.name || 'U').charAt(0).toUpperCase()}</span>`;
+            document.getElementById('welcomeName').textContent = user.username || user.name || 'Member';
+            document.getElementById('userStreak').textContent = (user.streak || 0).toLocaleString();
+            document.getElementById('totalPoints').textContent = (user.points || 0).toLocaleString();
+            document.getElementById('totalEarned').textContent = (user.total_earned || user.points || 0).toLocaleString();
+            document.getElementById('refEarnings').textContent = (user.referral_earnings || 0).toLocaleString();
+
+            const levelInfo = HiveTask.getLevelInfo(user.points || 0);
+            document.getElementById('userLevel').textContent = levelInfo.current.name;
+            document.getElementById('nextLevelInfo').textContent = levelInfo.next
+                ? `${Math.max(levelInfo.next.min - (user.points || 0), 0).toLocaleString()} HP to ${levelInfo.next.name}`
+                : 'Top level reached';
+
+            const levelMax = levelInfo.next ? levelInfo.next.min : (user.points || 0) + 1;
+            const levelMin = levelInfo.current.min || 0;
+            const progress = Math.min(100, Math.max(0, (((user.points || 0) - levelMin) / Math.max(levelMax - levelMin, 1)) * 100));
+            document.getElementById('levelProgressFill').style.width = `${progress}%`;
+
+            try {
+                const [tasks, completed, submissions, notifications, leaderboard] = await Promise.all([
+                    HiveTask.getActiveTasks(),
+                    HiveTask.getCompletedTasks(),
+                    HiveTask.getUserSubmissions(),
+                    HiveTask.getNotifications ? HiveTask.getNotifications() : Promise.resolve([]),
+                    HiveTask.getLeaderboard ? HiveTask.getLeaderboard(5) : Promise.resolve([])
+                ]);
+
+                document.getElementById('completedCount').textContent = String((completed || []).length);
+                document.getElementById('pendingCount').textContent = String((submissions || []).filter(item => item.status === 'pending').length);
+                document.getElementById('userRank').textContent = leaderboard && leaderboard.length
+                    ? `#${Math.max(1, leaderboard.findIndex(item => item.id === user.id) + 1 || 1)}`
+                    : '#-';
+
+                renderTaskList(tasks || []);
+                renderNotifications(notifications || []);
+                renderMiniLeaderboard(leaderboard || []);
+            } catch (error) {
+                renderTaskList([]);
+                renderNotifications([]);
+                renderMiniLeaderboard([]);
+            }
+
+            renderNetworkEpochs(await HiveTask.fetchEpochOverview(1));
+            await loadNectClaimState();
+
+            document.getElementById('nectConnectWalletBtn').addEventListener('click', connectClaimWallet);
+            document.getElementById('nectClaimBtn').addEventListener('click', handleNectClaim);
+            document.getElementById('nectRefreshClaimBtn').addEventListener('click', loadNectClaimState);
+            UI.initParticles({ count: 14 });
+        }
+
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>

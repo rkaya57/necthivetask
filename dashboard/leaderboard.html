@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="tasks.html" class="sidebar-link"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="completed.html" class="sidebar-link"><i class="fas fa-check-circle"></i> Completed</a>
+            <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+            <a href="deposit.html" class="sidebar-link"><i class="fas fa-wallet"></i> Wallet Setup</a>
+            <a href="staking.html" class="sidebar-link"><i class="fas fa-lock"></i> Lock Center</a>
+            <a href="burn.html" class="sidebar-link"><i class="fas fa-gem"></i> Token Utility</a>
+            <a href="referral.html" class="sidebar-link"><i class="fas fa-users"></i> Referrals</a>
+            <a href="leaderboard.html" class="sidebar-link active"><i class="fas fa-trophy"></i> Leaderboard</a>
+            <a href="profile.html" class="sidebar-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+            <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <div class="sidebar-divider"></div>
+            <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title"><i class="fas fa-trophy text-gold"></i> Leaderboard</h1>
+            <p class="page-subtitle">See how you rank against other Hive members</p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-6 mb-6">
+            <div class="card">
+                <h3 class="mb-4"><i class="fas fa-medal text-purple mr-2"></i> Your Rank</h3>
+                <div class="user-rank-card">
+                    <div class="rank-position" id="userRank">#-</div>
+                    <div class="rank-details">
+                        <div class="rank-name" id="userRankName">-</div>
+                        <div class="rank-points"><span id="userRankPoints">0</span> HP</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card col-span-2">
+                <h3 class="mb-4"><i class="fas fa-crown text-gold mr-2"></i> Top Performers</h3>
+                <div class="leaderboard-list" id="leaderboardList">
+                    <div class="skeleton-leaderboard">
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-list"></i> Full Rankings</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="leaderboard-full" id="fullLeaderboardList">
+                    <div class="skeleton-list">
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                        <div class="skeleton-item"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        async function initLeaderboard() {
+            UI.initParticles({ count: 15 });
+            UI.initFadeIn();
+            
+            await HiveTask.init();
+            
+            const user = HiveTask.currentUser;
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+            
+            const displayName = user.name || user.username || 'User';
+            const avatarEl = document.getElementById('userAvatar');
+            if (avatarEl) {
+                avatarEl.textContent = displayName.charAt(0).toUpperCase();
+            }
+            document.querySelectorAll('[data-user-name]').forEach(el => el.textContent = displayName);
+            document.querySelectorAll('[data-user-points]').forEach(el => el.textContent = Number(user.points || 0).toLocaleString());
+            
+            await renderLeaderboard(user);
+        }
+        
+        async function renderLeaderboard(currentUser) {
+            let users = [];
+            try {
+                users = await supabaseFetch('users?order=points.desc&limit=50&select=*', { method: 'GET' });
+                users = users || [];
+            } catch (e) {
+                console.error('Error fetching leaderboard:', e);
+                users = [];
+            }
+            
+            const sortedUsers = users
+                .filter(u => u.points > 0)
+                .sort((a, b) => b.points - a.points);
+
+            const userRank = sortedUsers.findIndex(u => u.id === currentUser.id) + 1;
+            
+            document.getElementById('userRank').textContent = userRank > 0 ? '#' + userRank : 'NR';
+            document.getElementById('userRankName').textContent = currentUser.username || currentUser.name;
+            document.getElementById('userRankPoints').textContent = Number(currentUser.points || 0).toLocaleString();
+
+            const list = document.getElementById('leaderboardList');
+            
+            if (sortedUsers.length === 0) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-trophy"></i><p>No rankings yet</p></div>';
+                return;
+            }
+
+            list.innerHTML = sortedUsers.slice(0, 5).map((user, index) => {
+                const rank = index + 1;
+                let rankIcon = rank === 1 ? 'fa-trophy' : rank === 2 ? 'fa-medal' : rank === 3 ? 'fa-medal' : 'fa-hashtag';
+                let rankClass = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
+                const isCurrentUser = user.id === currentUser.id;
+                
+                return `
+                    <div class="leaderboard-item ${rankClass} ${isCurrentUser ? 'current-user' : ''}">
+                        <div class="lb-rank">${rank <= 3 ? '<i class="fas ' + rankIcon + '"></i>' : '#' + rank}</div>
+                        <div class="lb-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="lb-info">
+                            <div class="lb-name">${user.username || user.name}${isCurrentUser ? ' (You)' : ''}</div>
+                        </div>
+                        <div class="lb-points">${user.points.toLocaleString()} HP</div>
+                    </div>
+                `;
+            }).join('');
+
+            const fullList = document.getElementById('fullLeaderboardList');
+            fullList.innerHTML = sortedUsers.map((user, index) => {
+                const rank = index + 1;
+                let rankIcon = rank === 1 ? 'fa-trophy' : rank === 2 ? 'fa-medal' : rank === 3 ? 'fa-medal' : 'fa-hashtag';
+                let rankClass = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
+                const isCurrentUser = user.id === currentUser.id;
+                
+                return `
+                    <div class="leaderboard-item ${rankClass} ${isCurrentUser ? 'current-user' : ''}">
+                        <div class="lb-rank">${rank <= 3 ? '<i class="fas ' + rankIcon + '"></i>' : '#' + rank}</div>
+                        <div class="lb-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="lb-info">
+                            <div class="lb-name">${user.username || user.name}${isCurrentUser ? ' (You)' : ''}</div>
+                        </div>
+                        <div class="lb-points">${user.points.toLocaleString()} HP</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', initLeaderboard);
+    </script>
+</body>
+</html>

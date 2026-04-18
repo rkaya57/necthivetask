@@ -1,0 +1,47 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - Nectar Hive</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <style>
+        .contact-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
+        .contact-list { display: grid; gap: 16px; }
+        .contact-line { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: start; padding: 18px; border-radius: 22px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+        .contact-line .icon { width: 56px; height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(240,180,77,0.18), rgba(46,201,195,0.14)); border: 1px solid rgba(255,214,139,0.14); }
+        .contact-note-grid { display: grid; gap: 14px; }
+        @media (max-width: 980px) { .contact-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <canvas id="particles" class="particle-canvas"></canvas>
+    <header class="header"><div class="header-content"><a href="index.html" class="logo"><img src="assets/logo.png" alt="Nectar Hive" class="logo-img"><span>Nectar <span class="text-gradient">Hive</span></span></a><nav class="nav"><a href="index.html" class="nav-link">Home</a><a href="about.html" class="nav-link">About</a><a href="mission.html" class="nav-link">Vision</a><a href="nect.html" class="nav-link">NECT</a><a href="how-to-earn.html" class="nav-link">How It Works</a><a href="leaderboard.html" class="nav-link">Leaderboard</a><a href="faq.html" class="nav-link">FAQ</a><a href="contact.html" class="nav-link active">Contact</a></nav><div class="header-actions"><a href="login.html" class="btn btn-outline">Login</a><a href="register.html" class="btn btn-primary">Start Earning</a><button class="mobile-menu-btn"><span></span><span></span><span></span></button></div></div></header>
+    <section class="hero" style="min-height: 42vh; padding: 120px 0 64px;">
+        <div class="container">
+            <div class="launch-banner" style="margin-bottom: 22px;"><div class="launch-banner-row"><div class="launch-banner-copy"><div class="panel-label"><i class="fas fa-handshake"></i> Partnerships & Support</div><strong style="font-size: 1.08rem; color: #fff4d0;">We are open to Terra Classic campaigns, community collaborations, validator outreach, and soft-launch feedback.</strong></div><div class="action-row"><a href="nect.html" class="btn btn-outline"><i class="fas fa-link"></i> View NECT</a><a href="dashboard/rewards.html" class="btn btn-primary"><i class="fas fa-gift"></i> Claim Center</a></div></div></div>
+            <div class="contact-grid">
+                <div class="panel-hero">
+                    <div class="panel-label"><i class="fas fa-envelope-open-text"></i> Reach the Team</div>
+                    <h1 class="hero-title" style="max-width: 13ch; margin-top: 18px;">Let’s talk about <span>quests</span>, <span>utility</span>, and <span>Terra Classic growth</span>.</h1>
+                    <p class="hero-description" style="max-width: 60ch;">If you want to run a sponsored quest campaign, discuss NECT utility, test the dashboard, or coordinate a community rollout, these are the right channels to start with.</p>
+                    <div class="contact-list" style="margin-top: 26px;">
+                        <div class="contact-line"><div class="icon"><i class="fab fa-telegram"></i></div><div><div class="metric-kicker">Telegram</div><strong>Best for fast community coordination</strong><p class="text-secondary mb-0" style="margin-top: 8px;">Use Telegram for launch feedback, quick support, partner intros, and campaign follow-up.</p></div></div>
+                        <div class="contact-line"><div class="icon"><i class="fab fa-x-twitter"></i></div><div><div class="metric-kicker">X / Twitter</div><strong>Best for public updates and reach</strong><p class="text-secondary mb-0" style="margin-top: 8px;">Use X for product announcements, quest drops, community threads, and social proof during launch.</p></div></div>
+                        <div class="contact-line"><div class="icon"><i class="fas fa-briefcase"></i></div><div><div class="metric-kicker">Partnership Track</div><strong>Best for sponsored campaigns and ecosystem integrations</strong><p class="text-secondary mb-0" style="margin-top: 8px;">Builders, validators, and ecosystem teams can coordinate paid quests, onboarding programs, and community activation here.</p></div></div>
+                    </div>
+                </div>
+                <div class="hero-brand-showcase">
+                    <div class="hero-logo-frame"><img src="assets/logo.png" alt="NECT Logo"></div>
+                    <div style="margin-top: 22px;"><div class="panel-label"><i class="fas fa-compass"></i> What to contact us about</div><h3 style="margin-top: 16px; font-size: 1.7rem;">We are most useful when the ask is clear and campaign-ready.</h3><p class="text-secondary" style="margin-top: 12px;">Whether you want community participation, a validator awareness quest, an ambassador push, or a product testing campaign, we can map it into the NECT flow.</p></div>
+                    <div class="contact-note-grid" style="margin-top: 22px;"><div class="brand-proof-card"><div class="metric-kicker">For Terra Classic Teams</div><strong>Sponsored quest setup and growth campaign planning.</strong></div><div class="brand-proof-card"><div class="metric-kicker">For Community Leads</div><strong>Soft-launch feedback, contributor onboarding, and leaderboard challenges.</strong></div><div class="brand-proof-card"><div class="metric-kicker">For Validators & Builders</div><strong>Co-marketing, proposal education quests, and utility experiments around NECT.</strong></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer class="footer"><div class="container footer-content"><div class="footer-brand"><img src="assets/logo.png" alt="Nectar Hive" class="footer-logo"><div><h3>Nectar Hive</h3><p>Terra Classic quest infrastructure with healthier NECT distribution.</p></div></div><div class="footer-links"><a href="nect.html">NECT</a><a href="how-to-earn.html">How It Works</a><a href="faq.html">FAQ</a><a href="privacy-policy.html">Privacy</a><a href="terms-of-service.html">Terms</a></div></div></footer>
+    <script src="js/config.js"></script><script src="js/particles.js"></script><script src="js/app.js"></script><script src="js/features.js"></script><script>document.addEventListener('DOMContentLoaded', () => { UI.initParticles({ count: 12 }); UI.initFadeIn(); });</script>
+</body>
+</html>

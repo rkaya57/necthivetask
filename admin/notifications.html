@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Notification - Nectar Hive Task</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo">
+                <i class="fas fa-hexagon-vertical-nft"></i>
+                <span>NECTAR HIVE</span>
+            </a>
+            <span class="admin-badge"><i class="fas fa-shield-alt"></i> ADMIN</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="users.html"><i class="fas fa-users"></i> Users</a>
+            <a href="tasks.html"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="submissions.html"><i class="fas fa-file-upload"></i> Submissions</a>
+            <a href="epochs.html"><i class="fas fa-calendar-week"></i> Epoch Operations</a>
+            <a href="notifications.html" class="active"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content admin-main">
+        <header class="admin-header">
+            <h1><i class="fas fa-bell"></i> Send Notification</h1>
+        </header>
+
+        <div class="container-fluid">
+            <div class="notifications-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-paper-plane"></i> Send to User</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="singleNotificationForm">
+                            <div class="form-group">
+                                <label for="targetUser">Select User</label>
+                                <select id="targetUser" required>
+                                    <option value="">Select user...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="singleTitle">Title</label>
+                                <input type="text" id="singleTitle" required placeholder="Notification title">
+                            </div>
+                            <div class="form-group">
+                                <label for="singleMessage">Message</label>
+                                <textarea id="singleMessage" rows="3" required placeholder="Notification message">
+                            </div>
+                            <div class="form-group">
+                                <label for="singleType">Type</label>
+                                <select id="singleType">
+                                    <option value="system">System</option>
+                                    <option value="success">Success</option>
+                                    <option value="error">Error</option>
+                                    <option value="warning">Warning</option>
+                                    <option value="task">Task</option>
+                                    <option value="reward">Reward</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-paper-plane"></i> Send Notification
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-broadcast-tower"></i> Send to All Users</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="broadcastForm">
+                            <div class="form-group">
+                                <label for="broadcastTitle">Title</label>
+                                <input type="text" id="broadcastTitle" required placeholder="Notification title">
+                            </div>
+                            <div class="form-group">
+                                <label for="broadcastMessage">Message</label>
+                                <textarea id="broadcastMessage" rows="3" required placeholder="Broadcast message"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="broadcastType">Type</label>
+                                <select id="broadcastType">
+                                    <option value="system">System</option>
+                                    <option value="success">Success</option>
+                                    <option value="error">Error</option>
+                                    <option value="warning">Warning</option>
+                                    <option value="task">Task</option>
+                                    <option value="reward">Reward</option>
+                                </select>
+                            </div>
+                            <div class="broadcast-preview">
+                                <i class="fas fa-info-circle"></i>
+                                This notification will be sent to <span id="totalUsersCount">0</span> users.
+                            </div>
+                            <button type="submit" class="btn btn-accent btn-block">
+                                <i class="fas fa-broadcast-tower"></i> Send to All
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Sent Notifications</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="notification-history" id="notificationHistory">
+                            <div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        async function initPage() {
+            UI.initParticles({ count: 15 });
+            UI.initFadeIn();
+            
+            if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+                window.location.href = 'login.html';
+                return;
+            }
+            await loadUserOptions();
+            await loadNotificationHistory();
+        }
+
+        let allUsers = [];
+
+        async function loadUserOptions() {
+            try {
+                allUsers = await supabaseFetch('users?select=id,username,name,email&order=username.asc', { method: 'GET' }) || [];
+                const select = document.getElementById('targetUser');
+                select.innerHTML = '<option value="">Select user...</option>' + 
+                    allUsers.map(u => `<option value="${u.id}">${u.username || u.name} (${u.email})</option>`).join('');
+                document.getElementById('totalUsersCount').textContent = allUsers.length;
+            } catch (e) {
+                console.error('Error loading users:', e);
+            }
+        }
+
+        document.getElementById('singleNotificationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const userId = document.getElementById('targetUser').value;
+            const title = document.getElementById('singleTitle').value;
+            const message = document.getElementById('singleMessage').value;
+            const type = document.getElementById('singleType').value;
+
+            try {
+                await supabaseFetch('notifications', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        title: title,
+                        message: message,
+                        type: type,
+                        is_read: false,
+                        created_at: new Date().toISOString()
+                    })
+                });
+
+                showToast('Notification sent!', 'success');
+                document.getElementById('singleNotificationForm').reset();
+                await loadNotificationHistory();
+            } catch (e) {
+                console.error('Error sending notification:', e);
+                alert('Failed to send notification: ' + e.message);
+            }
+        });
+
+        document.getElementById('broadcastForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('broadcastTitle').value;
+            const message = document.getElementById('broadcastMessage').value;
+            const type = document.getElementById('broadcastType').value;
+
+            if (!confirm(`Are you sure you want to send a notification to ${allUsers.length} users?`)) return;
+
+            try {
+                const notifications = allUsers.map(user => ({
+                    user_id: user.id,
+                    title: title,
+                    message: message,
+                    type: type,
+                    is_read: false,
+                    created_at: new Date().toISOString()
+                }));
+
+                for (const notif of notifications) {
+                    await supabaseFetch('notifications', {
+                        method: 'POST',
+                        headers: { 'Prefer': 'return=representation' },
+                        body: JSON.stringify(notif)
+                    });
+                }
+
+                showToast(`Notification sent to ${allUsers.length} users!`, 'success');
+                document.getElementById('broadcastForm').reset();
+                await loadNotificationHistory();
+            } catch (e) {
+                console.error('Error broadcasting notification:', e);
+                alert('Broadcast failed: ' + e.message);
+            }
+        });
+
+        async function loadNotificationHistory() {
+            try {
+                const notifications = await supabaseFetch('notifications?order=created_at.desc&limit=20&select=*', { method: 'GET' }) || [];
+                const users = await supabaseFetch('users?select=id,username,name&order=username.asc', { method: 'GET' }) || [];
+                
+                const enrichedNotifications = notifications.map(n => {
+                    const user = users.find(u => u.id === n.user_id);
+                    return {
+                        ...n,
+                        username: user?.username || user?.name || 'User'
+                    };
+                });
+
+                const list = document.getElementById('notificationHistory');
+                if (enrichedNotifications.length === 0) {
+                    list.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i><p>No notifications sent yet</p></div>';
+                    return;
+                }
+
+                list.innerHTML = enrichedNotifications.map(n => `
+                    <div class="history-item">
+                        <div class="history-icon"><i class="fas fa-bell"></i></div>
+                        <div class="history-content">
+                            <div class="history-title">${n.title}</div>
+                            <div class="history-message">${n.message}</div>
+                            <div class="history-meta">
+                                <span class="history-user"><i class="fas fa-user"></i> ${n.username}</span>
+                                <span class="history-time">${n.created_at ? new Date(n.created_at).toLocaleDateString('tr-TR') : '-'}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Error loading notification history:', e);
+                document.getElementById('notificationHistory').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Failed to load</p></div>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

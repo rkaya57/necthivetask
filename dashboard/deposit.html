@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet Setup - Nectar Hive Task</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <style>
+        .address-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .address-row {
+            display: grid;
+            grid-template-columns: 140px 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 14px 16px;
+            border-radius: 18px;
+        }
+
+        .address-row code {
+            word-break: break-all;
+        }
+
+        @media (max-width: 780px) {
+            .address-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-link"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="tasks.html" class="sidebar-link"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="completed.html" class="sidebar-link"><i class="fas fa-check-circle"></i> Completed</a>
+            <a href="rewards.html" class="sidebar-link"><i class="fas fa-gift"></i> Rewards</a>
+            <a href="deposit.html" class="sidebar-link active"><i class="fas fa-wallet"></i> Wallet Setup</a>
+            <a href="staking.html" class="sidebar-link"><i class="fas fa-lock"></i> Lock Center</a>
+            <a href="burn.html" class="sidebar-link"><i class="fas fa-gem"></i> Token Utility</a>
+            <a href="referral.html" class="sidebar-link"><i class="fas fa-users"></i> Referrals</a>
+            <a href="leaderboard.html" class="sidebar-link"><i class="fas fa-trophy"></i> Leaderboard</a>
+            <a href="profile.html" class="sidebar-link"><i class="fas fa-user"></i> Profile</a>
+            <a href="notifications.html" class="sidebar-link"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="games.html" class="sidebar-link"><i class="fas fa-gamepad"></i> Games</a>
+            <a href="contest.html" class="sidebar-link"><i class="fas fa-trophy text-gold"></i> Contest</a>
+            <div class="sidebar-divider"></div>
+            <a href="#" onclick="HiveTask.logout()" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header flex justify-between items-center">
+            <div>
+                <h1 class="page-title"><i class="fas fa-wallet text-cyan mr-2"></i> Wallet Setup</h1>
+                <p class="page-subtitle">Keep your profile wallet, claim wallet, and on-chain addresses aligned before every weekly NECT claim.</p>
+            </div>
+            <a href="rewards.html" class="btn btn-primary"><i class="fas fa-arrow-right"></i> Open Rewards</a>
+        </div>
+
+        <section class="panel-hero mb-6">
+            <div class="panel-label"><i class="fas fa-link"></i> Wallet Alignment</div>
+            <div class="wallet-shell-grid" style="margin-top: 22px;">
+                <div>
+                    <h2 style="margin-bottom: 10px;">Your saved profile wallet is the source of truth for NECT claims.</h2>
+                    <p class="text-secondary" style="max-width: 58ch;">Connect the Terra Classic wallet you actually want to use, save it to your profile once, and the claim API will prepare payloads against that address.</p>
+                    <div class="action-row" style="margin-top: 22px;">
+                        <button class="btn btn-outline" id="connectWalletBtn"><i class="fas fa-plug"></i> Connect Wallet</button>
+                        <button class="btn btn-primary" id="saveWalletBtn"><i class="fas fa-save"></i> Save to Profile</button>
+                    </div>
+                    <div class="info-strip" style="margin-top: 20px;">
+                        <div>
+                            <span class="metric-kicker">Sync Status</span>
+                            <strong id="walletSyncStatus">Connect a wallet or paste the address you want to use for NECT claims.</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="identity-card">
+                    <div class="identity-avatar"><i class="fas fa-shield-halved"></i></div>
+                    <div>
+                        <div class="metric-kicker">Security Rule</div>
+                        <h3 style="margin-bottom: 8px;">Use one consistent wallet per account.</h3>
+                        <p class="text-secondary mb-0">If the profile wallet and the connected wallet do not match, claim execution will fail on purpose.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="wallet-shell-grid">
+            <div class="stack-list">
+                <section class="card">
+                    <h3 class="mb-4"><i class="fas fa-id-card text-purple mr-2"></i> Profile Wallet</h3>
+                    <div class="form-group">
+                        <label class="form-label">Saved Wallet Address</label>
+                        <input type="text" id="walletInput" class="form-input" placeholder="terra1...">
+                    </div>
+                    <div class="info-strip" style="margin-top: 18px;">
+                        <div>
+                            <span class="metric-kicker">Best Practice</span>
+                            <strong>Paste or connect the exact wallet you will use in Galaxy Station.</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="flex justify-between items-center mb-4" style="gap: 16px; flex-wrap: wrap;">
+                        <div>
+                            <h3><i class="fas fa-network-wired text-gold mr-2"></i> Core Contract Addresses</h3>
+                            <p class="text-muted text-sm">These are the live addresses behind the current NECT flow.</p>
+                        </div>
+                        <a href="burn.html" class="btn btn-outline"><i class="fas fa-gem"></i> Token Utility</a>
+                    </div>
+                    <div class="address-grid">
+                        <div class="address-row">
+                            <span>NECT Token</span>
+                            <code id="tokenAddress"></code>
+                            <button class="btn btn-sm btn-outline" onclick="copyAddress('tokenAddress')"><i class="fas fa-copy"></i></button>
+                        </div>
+                        <div class="address-row">
+                            <span>NECT Locker</span>
+                            <code id="lockerAddress"></code>
+                            <button class="btn btn-sm btn-outline" onclick="copyAddress('lockerAddress')"><i class="fas fa-copy"></i></button>
+                        </div>
+                        <div class="address-row">
+                            <span>Rewards Escrow</span>
+                            <code id="escrowAddress"></code>
+                            <button class="btn btn-sm btn-outline" onclick="copyAddress('escrowAddress')"><i class="fas fa-copy"></i></button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="stack-list">
+                <section class="card">
+                    <h3 class="mb-4"><i class="fas fa-circle-check text-green mr-2"></i> Claim Readiness</h3>
+                    <div id="walletClaimSummary" class="empty-state" style="padding: 24px 16px;">
+                        <div class="empty-state-icon"><i class="fas fa-spinner fa-spin"></i></div>
+                        <h3 class="empty-state-title">Checking</h3>
+                        <p class="empty-state-description">Loading current claim readiness...</p>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h3 class="mb-4"><i class="fas fa-list-check text-cyan mr-2"></i> Recommended Setup</h3>
+                    <div class="stack-list">
+                        <div class="stack-item">
+                            <div class="stack-icon"><i class="fas fa-plug"></i></div>
+                            <div><strong>Connect your Terra wallet</strong><p class="text-secondary mb-0">Use the same wallet you plan to use during live NECT claims.</p></div>
+                        </div>
+                        <div class="stack-item">
+                            <div class="stack-icon"><i class="fas fa-save"></i></div>
+                            <div><strong>Save it to profile</strong><p class="text-secondary mb-0">The profile wallet is what the claim API checks before generating payloads.</p></div>
+                        </div>
+                        <div class="stack-item">
+                            <div class="stack-icon"><i class="fas fa-calendar-week"></i></div>
+                            <div><strong>Wait for epoch finalization</strong><p class="text-secondary mb-0">Approved tasks are scored off-chain and finalized into NECT allocations.</p></div>
+                        </div>
+                        <div class="stack-item">
+                            <div class="stack-icon"><i class="fas fa-gift"></i></div>
+                            <div><strong>Claim from Rewards</strong><p class="text-secondary mb-0">Liquid NECT reaches your wallet and locked NECT routes to the locker automatically.</p></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+    <nav class="mobile-nav">
+        <div class="mobile-nav-list">
+            <a href="dashboard.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+            <a href="tasks.html" class="mobile-nav-item"><i class="fas fa-tasks"></i><span>Tasks</span></a>
+            <a href="rewards.html" class="mobile-nav-item"><i class="fas fa-gift"></i><span>Rewards</span></a>
+            <a href="staking.html" class="mobile-nav-item"><i class="fas fa-lock"></i><span>Lock</span></a>
+            <a href="profile.html" class="mobile-nav-item active"><i class="fas fa-user"></i><span>Profile</span></a>
+        </div>
+    </nav>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/features.js"></script>
+    <script src="../js/terra-wallet-bridge.bundle.js"></script>
+    <script src="../js/wallet-connector.js"></script>
+    <script>
+        function copyAddress(id) {
+            const value = document.getElementById(id).textContent;
+            navigator.clipboard.writeText(value).then(() => {
+                HiveTask.showToast('success', 'Copied', 'Address copied to clipboard.');
+            });
+        }
+
+        function renderClaimSummary(state) {
+            const el = document.getElementById('walletClaimSummary');
+            if (!state || !state.ok) {
+                el.innerHTML = `
+                    <div class="empty-state-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                    <h3 class="empty-state-title">Wallet not ready</h3>
+                    <p class="empty-state-description">${state?.error || 'Save a Terra Classic wallet to your profile first.'}</p>
+                `;
+                return;
+            }
+
+            el.innerHTML = `
+                <div class="metric-grid-3">
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Claimable Epochs</div>
+                        <div class="metric-value">${state.claimableCount || 0}</div>
+                        <div class="metric-hint">Live allocations currently visible to the API</div>
+                    </div>
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Wallet</div>
+                        <div class="metric-hint" style="word-break: break-all;">${state?.profile?.walletAddress || '-'}</div>
+                    </div>
+                    <div class="metric-tile">
+                        <div class="metric-kicker">Claim API</div>
+                        <div class="metric-value">${state.ok ? 'Ready' : 'Error'}</div>
+                        <div class="metric-hint">The dashboard can prepare NECT claim payloads</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function connectWallet() {
+            const button = document.getElementById('connectWalletBtn');
+            const originalHtml = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+
+            try {
+                const result = await walletConnector.connect();
+                document.getElementById('walletInput').value = result.address;
+                document.getElementById('walletSyncStatus').textContent = 'Wallet connected. Save it to your profile to sync the claim pipeline.';
+                button.innerHTML = `<i class="fas fa-check"></i> ${walletConnector.formatAddress(result.address)}`;
+            } catch (error) {
+                HiveTask.showToast('error', 'Wallet Error', error.message);
+                button.innerHTML = originalHtml;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        async function saveWallet() {
+            const user = HiveTask.currentUser;
+            const wallet = document.getElementById('walletInput').value.trim();
+            if (!wallet) {
+                HiveTask.showToast('warning', 'Wallet Required', 'Enter or connect a Terra Classic wallet first.');
+                return;
+            }
+
+            try {
+                const data = await window.supabaseFetch('users?id=eq.' + user.id, {
+                    method: 'PATCH',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify({ wallet })
+                });
+
+                if (data && data[0]) {
+                    HiveTask.currentUser = data[0];
+                    sessionStorage.setItem('currentUser', JSON.stringify(data[0]));
+                    await HiveTask.syncProfileMirror(data[0]);
+                }
+
+                document.getElementById('walletSyncStatus').textContent = 'Wallet saved. Profile and claim mirror were updated.';
+                HiveTask.showToast('success', 'Wallet Saved', 'Your Terra Classic wallet is now synced for NECT claims.');
+                renderClaimSummary(await HiveTask.fetchNectClaimState());
+            } catch (error) {
+                HiveTask.showToast('error', 'Save Failed', error.message);
+            }
+        }
+
+        async function initPage() {
+            await HiveTask.init();
+            const user = HiveTask.currentUser;
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+
+            document.getElementById('walletInput').value = HiveTask.getCurrentWalletAddress() || '';
+            document.getElementById('tokenAddress').textContent = window.NECT_TOKEN_ADDRESS;
+            document.getElementById('lockerAddress').textContent = window.NECT_LOCKER_ADDRESS;
+            document.getElementById('escrowAddress').textContent = window.NECT_REWARDS_ESCROW_ADDRESS;
+
+            renderClaimSummary(await HiveTask.fetchNectClaimState());
+            document.getElementById('connectWalletBtn').addEventListener('click', connectWallet);
+            document.getElementById('saveWalletBtn').addEventListener('click', saveWallet);
+        }
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>

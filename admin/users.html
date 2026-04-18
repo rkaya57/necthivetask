@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Nectar Hive Task</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="sidebar-logo"><i class="fas fa-hexagon-vertical-nft"></i><span>NECTAR HIVE</span></a>
+            <span class="admin-badge"><i class="fas fa-shield-alt"></i> ADMIN</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="users.html" class="active"><i class="fas fa-users"></i> Users</a>
+            <a href="tasks.html"><i class="fas fa-tasks"></i> Tasks</a>
+            <a href="submissions.html"><i class="fas fa-file-upload"></i> Submissions</a>
+            <a href="epochs.html"><i class="fas fa-calendar-week"></i> Epoch Operations</a>
+            <a href="notifications.html"><i class="fas fa-bell"></i> Notifications</a>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer"><a href="login.html"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+    </aside>
+
+    <main class="main-content admin-main">
+        <header class="admin-header">
+            <h1><i class="fas fa-users"></i> User Management</h1>
+            <div class="header-actions"><button class="btn btn-outline" onclick="loadUsers()"><i class="fas fa-rotate"></i> Refresh</button></div>
+        </header>
+
+        <div class="container-fluid">
+            <div class="card mb-6">
+                <div class="card-header">
+                    <div class="header-search"><input type="text" id="searchUsers" placeholder="Search users or wallets..." oninput="filterUsers()"></div>
+                    <div class="header-filters">
+                        <select id="filterUserStatus" onchange="filterUsers()">
+                            <option value="">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="suspended">Suspended</option>
+                            <option value="banned">Banned</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>HP</th>
+                                    <th>Approved</th>
+                                    <th>NECT Claimed</th>
+                                    <th>Status</th>
+                                    <th>Wallet</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody"><tr><td colspan="8" class="text-center">Loading users...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="userDetailModal">
+        <div class="modal user-detail-modal">
+            <div class="modal-header">
+                <h3>User Details</h3>
+                <button class="modal-close" onclick="closeUserDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="userDetailContent"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pointsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-coins"></i> Adjust HP</h3>
+                <button class="modal-close" onclick="closePointsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="pointsUserId">
+                <div class="form-group">
+                    <label for="pointsAmount">Amount (negative removes HP)</label>
+                    <input type="number" id="pointsAmount" placeholder="100 or -50">
+                </div>
+                <div class="form-group">
+                    <label for="pointsNote">Note</label>
+                    <input type="text" id="pointsNote" placeholder="Reason for adjustment">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePointsModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="applyPoints()"><i class="fas fa-check"></i> Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/app.js"></script>
+    <script>
+        let allUsers = [];
+        let userClaimTotals = {};
+
+        async function initPage() {
+            UI.initParticles({ count: 15 });
+            UI.initFadeIn();
+            if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+                window.location.href = 'login.html';
+                return;
+            }
+            await loadUsers();
+        }
+
+        async function fetchOrEmpty(path) {
+            try {
+                return await supabaseFetch(path, { method: 'GET' }) || [];
+            } catch (error) {
+                console.warn('Fallback for', path, error.message);
+                return [];
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                const users = await fetchOrEmpty('users?order=points.desc&select=*');
+                const allocations = await fetchOrEmpty('epoch_allocations?select=profile_id,total_nect_amount,onchain_status');
+                userClaimTotals = allocations.reduce((acc, allocation) => {
+                    if (allocation.onchain_status !== 'claimed') return acc;
+                    const key = allocation.profile_id;
+                    acc[key] = (acc[key] || 0) + Number(allocation.total_nect_amount || 0);
+                    return acc;
+                }, {});
+                allUsers = users;
+                renderUsers(allUsers);
+            } catch (error) {
+                console.error('Error loading users:', error);
+                document.getElementById('usersTableBody').innerHTML = '<tr><td colspan="8" class="text-center text-red">Failed to load users.</td></tr>';
+            }
+        }
+
+        function formatNect(rawAmount) {
+            return (Number(rawAmount || 0) / 1000000).toFixed(2);
+        }
+
+        function renderUsers(users) {
+            const tbody = document.getElementById('usersTableBody');
+            if (!users.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center">No users found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(user => {
+                const status = user.status || 'active';
+                const badgeClass = status === 'banned' ? 'danger' : status === 'suspended' ? 'warning' : 'success';
+                const claimedNect = formatNect(userClaimTotals[user.id] || 0);
+                const wallet = user.wallet_address || user.wallet || '-';
+                return `
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar-sm" onclick="viewUserDetail('${user.id}')" style="cursor:pointer">${(user.username || user.name || 'U').charAt(0).toUpperCase()}</div>
+                                <div>
+                                    <strong style="cursor:pointer" onclick="viewUserDetail('${user.id}')">${user.username || user.name || 'User'}</strong>
+                                    ${user.is_admin ? '<span class="badge badge-warning ml-2">Admin</span>' : ''}
+                                </div>
+                            </div>
+                        </td>
+                        <td>${user.email || '-'}</td>
+                        <td><span class="points-badge">${(user.points || 0).toLocaleString()} HP</span></td>
+                        <td>${user.completed_tasks || 0}</td>
+                        <td>${claimedNect} NECT</td>
+                        <td><span class="badge badge-${badgeClass}">${status}</span></td>
+                        <td style="max-width:180px; overflow:hidden; text-overflow:ellipsis;">${wallet}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-icon" onclick="viewUserDetail('${user.id}')" title="View"><i class="fas fa-eye"></i></button>
+                                <button class="btn-icon" onclick="openPointsModal('${user.id}')" title="Adjust HP"><i class="fas fa-coins"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterUsers() {
+            const search = document.getElementById('searchUsers').value.toLowerCase();
+            const status = document.getElementById('filterUserStatus').value;
+            const filtered = allUsers.filter(user => {
+                const wallet = (user.wallet_address || user.wallet || '').toLowerCase();
+                const matchesSearch = (user.username || '').toLowerCase().includes(search)
+                    || (user.email || '').toLowerCase().includes(search)
+                    || (user.name || '').toLowerCase().includes(search)
+                    || wallet.includes(search);
+                const matchesStatus = !status || (user.status || 'active') === status;
+                return matchesSearch && matchesStatus;
+            });
+            renderUsers(filtered);
+        }
+
+        function openPointsModal(userId) {
+            document.getElementById('pointsUserId').value = userId;
+            document.getElementById('pointsAmount').value = '';
+            document.getElementById('pointsNote').value = '';
+            document.getElementById('pointsModal').classList.add('active');
+        }
+
+        function closePointsModal() {
+            document.getElementById('pointsModal').classList.remove('active');
+        }
+
+        async function applyPoints() {
+            const userId = document.getElementById('pointsUserId').value;
+            const amount = Number(document.getElementById('pointsAmount').value || 0);
+            const note = document.getElementById('pointsNote').value || 'Admin adjustment';
+            if (!amount) {
+                alert('Enter a valid HP amount.');
+                return;
+            }
+
+            const user = allUsers.find(item => item.id === userId);
+            if (!user) return;
+
+            const nextPoints = Math.max(0, Number(user.points || 0) + amount);
+            const nextEarned = amount > 0 ? Number(user.total_earned || 0) + amount : Number(user.total_earned || 0);
+
+            await supabaseFetch('users?id=eq.' + userId, {
+                method: 'PATCH',
+                headers: { 'Prefer': 'return=representation' },
+                body: JSON.stringify({ points: nextPoints, total_earned: nextEarned })
+            });
+
+            await supabaseFetch('notifications', {
+                method: 'POST',
+                headers: { 'Prefer': 'return=representation' },
+                body: JSON.stringify({
+                    user_id: userId,
+                    title: 'HP Updated',
+                    message: `${amount > 0 ? 'Added' : 'Removed'} ${Math.abs(amount)} HP. Note: ${note}`,
+                    type: amount > 0 ? 'reward' : 'system'
+                })
+            });
+
+            showToast('success', 'Updated', 'HP adjustment saved.');
+            closePointsModal();
+            await loadUsers();
+        }
+
+        async function viewUserDetail(userId) {
+            const user = allUsers.find(item => item.id === userId);
+            if (!user) return;
+
+            const submissions = await fetchOrEmpty('submissions?user_id=eq.' + userId + '&select=status');
+            const allocations = await fetchOrEmpty('epoch_allocations?profile_id=eq.' + userId + '&select=total_nect_amount,onchain_status,created_at&order=created_at.desc');
+            const notifications = await fetchOrEmpty('notifications?user_id=eq.' + userId + '&select=title,created_at&order=created_at.desc&limit=5');
+
+            const approvedTasks = submissions.filter(item => item.status === 'approved').length;
+            const pendingTasks = submissions.filter(item => item.status === 'pending').length;
+            const totalClaimed = allocations.filter(item => item.onchain_status === 'claimed').reduce((sum, item) => sum + Number(item.total_nect_amount || 0), 0);
+            const totalPending = allocations.filter(item => item.onchain_status !== 'claimed').reduce((sum, item) => sum + Number(item.total_nect_amount || 0), 0);
+            const wallet = user.wallet_address || user.wallet || '-';
+
+            document.getElementById('userDetailContent').innerHTML = `
+                <div class="user-detail-header">
+                    <div class="user-detail-avatar">${(user.username || user.name || 'U').charAt(0).toUpperCase()}</div>
+                    <div class="user-detail-info">
+                        <h3>${user.username || user.name || 'User'}</h3>
+                        <p>${user.email || 'No email on file'}</p>
+                        <span class="badge badge-${(user.status || 'active') === 'active' ? 'success' : 'warning'}">${user.status || 'active'}</span>
+                    </div>
+                </div>
+                <div class="user-detail-stats">
+                    <div class="user-detail-stat"><div class="user-detail-stat-value">${(user.points || 0).toLocaleString()}</div><div class="user-detail-stat-label">HP Balance</div></div>
+                    <div class="user-detail-stat"><div class="user-detail-stat-value">${approvedTasks}</div><div class="user-detail-stat-label">Approved Tasks</div></div>
+                    <div class="user-detail-stat"><div class="user-detail-stat-value">${formatNect(totalClaimed)}</div><div class="user-detail-stat-label">NECT Claimed</div></div>
+                    <div class="user-detail-stat"><div class="user-detail-stat-value">${formatNect(totalPending)}</div><div class="user-detail-stat-label">NECT Pending</div></div>
+                </div>
+                <div class="user-detail-section">
+                    <h4>Profile</h4>
+                    <div class="user-detail-row"><span class="user-detail-label">Wallet</span><span class="user-detail-value" style="font-size:11px;">${wallet}</span></div>
+                    <div class="user-detail-row"><span class="user-detail-label">Joined</span><span class="user-detail-value">${user.created_at ? new Date(user.created_at).toLocaleDateString('tr-TR') : '-'}</span></div>
+                    <div class="user-detail-row"><span class="user-detail-label">Pending submissions</span><span class="user-detail-value">${pendingTasks}</span></div>
+                    <div class="user-detail-row"><span class="user-detail-label">Total earned HP</span><span class="user-detail-value">${(user.total_earned || 0).toLocaleString()} HP</span></div>
+                </div>
+                <div class="user-detail-section">
+                    <h4>Recent Notifications</h4>
+                    ${notifications.length ? notifications.map(note => `<div class="user-detail-row"><span class="user-detail-label">${note.title}</span><span class="user-detail-value">${new Date(note.created_at).toLocaleDateString('tr-TR')}</span></div>`).join('') : '<p class="text-secondary mb-0">No recent notifications.</p>'}
+                </div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <button class="btn btn-primary" onclick="openPointsModal('${user.id}'); closeUserDetailModal();"><i class="fas fa-coins"></i> Adjust HP</button>
+                    <button class="btn btn-outline" onclick="closeUserDetailModal()">Close</button>
+                </div>
+            `;
+            document.getElementById('userDetailModal').classList.add('active');
+        }
+
+        function closeUserDetailModal() {
+            document.getElementById('userDetailModal').classList.remove('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>
